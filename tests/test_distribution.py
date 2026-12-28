@@ -18,14 +18,29 @@ import build_release as release
 class Distribution(unittest.TestCase):
     def test_exact_manifest(self):
         members = release.contents()
-        self.assertEqual(len(members), 45)
-        self.assertEqual(len(json.loads(members["files.json"])), 38)
+        self.assertEqual(len(members), 47)
+        self.assertEqual(len(json.loads(members["files.json"])), 39)
         for path in members:
             self.assertNotIn("..", Path(path).parts)
             self.assertNotIn(
                 Path(path).suffix.lower(),
                 {".wav", ".mp3", ".mp4", ".m4a", ".mov", ".th", ".task", ".pem", ".env"},
             )
+
+    def test_scenario_sources(self):
+        from prompts import catalog
+
+        records = catalog(release.SKILL)
+        self.assertEqual(len(records), 20)
+        self.assertEqual(len({row["group"] for row in records}), 5)
+        self.assertEqual(len({row["text"] for row in records}), 20)
+        for entry in records:
+            self.assertTrue(all(v.strip() for v in entry.values()))
+        primary = "$linze-cover-studio " + records[0]["text"]
+        self.assertIn(primary, (ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertEqual(
+            release.refresh(release.SKILL, release.KITS / "linze-prompts.html", verify=True), 20
+        )
 
     def test_rebuild(self):
         with tempfile.TemporaryDirectory() as tmp:

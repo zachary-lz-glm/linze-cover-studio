@@ -7,6 +7,8 @@ from hashlib import sha256
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from prompts import refresh
+
 ROOT = Path(__file__).resolve().parents[1]
 KITS = ROOT / "skills"
 SKILL = KITS / "linze-cover-studio"
@@ -16,6 +18,7 @@ OUTER = (
     "install.py",
     "start-linux.sh",
     "先读我.txt",
+    "linze-prompts.html",
     "THIRD-PARTY.md",
     "files.json",
 )
@@ -27,6 +30,7 @@ def check(requirement, message):
 
 
 def contents():
+    refresh(SKILL, KITS / "linze-prompts.html", verify=True)
     for name in OUTER:
         check(not (KITS / name).is_symlink(), name)
     manifest = json.loads((KITS / "files.json").read_text(encoding="utf-8"))

@@ -4,9 +4,9 @@
 linze_install() (
     set -euo pipefail
     umask 077
-    local version='v4.0.0'
+    local version='v4.1.0'
     local asset='linze-cover-studio.zip'
-    local digest='d1b8e471b19baaf52789879f1e70e4911e4078b9dfe55c65ab42fd6abbd19582'
+    local digest='3b78a41e1b4fccb09d4f69e2580995a7e796aa12ddc6f72fe2472d8fa0c1a590'
     local url="https://github.com/zachary-lz-glm/linze-cover-studio/releases/download/$version/$asset"
     local work zip actual flag local_file=''
     local args=()
@@ -21,9 +21,9 @@ linze_install() (
     esac
     for flag in "$@"; do
         case "$flag" in
-            --core-only|--no-register) args+=("$flag") ;;
+            --core-only|--no-register|--upgrade) args+=("$flag") ;;
             --file=*) local_file="${flag#--file=}" ;;
-            --help) echo "bash install.sh [--core-only] [--no-register] [--file=/path/to/linze-cover-studio.zip]"; exit 0 ;;
+            --help) echo "bash install.sh [--core-only] [--no-register] [--upgrade] [--file=/path/to/linze-cover-studio.zip]"; exit 0 ;;
             *) echo "不支持的参数。使用 --help 查看选项。" >&2; exit 2 ;;
         esac
     done

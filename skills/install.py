@@ -2,6 +2,7 @@
 
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import os
 import platform
@@ -199,13 +200,43 @@ def verify_manifest():
     return tree
 
 
-def destination(tree):
+PREVIOUS = "74b7ecacffa7cb3da5e12dfd6e0d23a546cd9fa92fc5e000a362a9db7c0f6dda"
+
+
+def fingerprint(folder):
+    require(folder.is_dir() and not folder.is_symlink(), "已存在个人版、软链接或同名文件，未覆盖。")
+    items = {}
+    for item in folder.rglob("*"):
+        require(not item.is_symlink(), "发现链接，保留现有工作区。")
+        if (
+            item.is_dir()
+            or item.name == ".DS_Store"
+            or ("__pycache__" in item.parts and item.suffix == ".pyc")
+        ):
+            continue
+        require(item.is_file(), "检测到特殊文件，保留原目录。")
+        items[item.relative_to(folder).as_posix()] = rt.sha(item)
+    return items
+
+
+def previous(items):
+    return (
+        hashlib.sha256(
+            json.dumps(items, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+        == PREVIOUS
+    )
+
+
+def destination(tree, upgrade=False):
     preferred = Path.home() / ".agents/skills" / SKILL.name
     existing = [
         p
-        for p in (
-            preferred,
-            Path(os.getenv("CODEX_HOME", Path.home() / ".codex")) / "skills" / SKILL.name,
+        for p in dict.fromkeys(
+            (
+                preferred,
+                Path(os.getenv("CODEX_HOME", Path.home() / ".codex")) / "skills" / SKILL.name,
+            )
         )
         if p.exists() or p.is_symlink()
     ]
@@ -213,23 +244,20 @@ def destination(tree):
         return preferred
     require(len(existing) == 1, "已发现多个同名 Skill，保留原版。请先确认要使用哪一份。")
     dest = existing[0]
+    current = fingerprint(dest)
+    if current == tree:
+        return dest
     require(
-        not dest.is_symlink()
-        and all(
-            (dest / k).resolve().is_relative_to(dest.resolve())
-            and not (dest / k).is_symlink()
-            and (dest / k).is_file()
-            and rt.sha(dest / k) == v
-            for k, v in tree.items()
-        )
-        and not (dest / "scripts/owner.json").exists(),
-        f"已有同名的不同版本或个人工作区，未覆盖 {dest}。只测试工具可使用 --no-register。",
+        previous(current),
+        f"现有目录有修改或版本未知，未覆盖 {dest}。只测试工具可使用 --no-register。",
     )
+    require(upgrade, "已安装 4.0。若要备份旧版并更新到 4.1，请在启动命令后加 --upgrade。")
     return dest
 
 
-def register(dest, tree):
-    if dest.exists():
+def register(dest, tree, upgrade=False):
+    require(not dest.is_symlink(), "现有路径是链接，已停止。")
+    if dest.exists() and fingerprint(dest) == tree:
         return
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
@@ -237,8 +265,24 @@ def register(dest, tree):
         for key, digest in tree.items():
             with (SKILL / key).open("rb") as src:
                 put(src, stage / key, digest, executable=key.endswith("/studio"))
-        require(not dest.exists() and not dest.is_symlink(), "同名目录已出现，未进行替换")
-        stage.rename(dest)
+        require(fingerprint(stage) == tree, "新版本写入不完整，保留原版。")
+        backup = None
+        if dest.exists():
+            require(upgrade and previous(fingerprint(dest)), "现有目录已变化，未覆盖。")
+            vault = dest.parent.parent / "linze-backups"
+            require(not vault.is_symlink(), "请检查备份目录，未改动旧版。")
+            vault.mkdir(mode=0o700, exist_ok=True)
+            backup = Path(tempfile.mkdtemp(prefix="4.0-", dir=vault)) / dest.name
+            dest.rename(backup)
+        try:
+            require(not dest.is_symlink() and not dest.exists(), "出现同名路径，停止登记。")
+            stage.rename(dest)
+        except BaseException:
+            if backup and not dest.exists() and not dest.is_symlink():
+                backup.rename(dest)
+            raise
+        if backup:
+            print(f"旧版已备份到 {backup}")
 
 
 def main():
@@ -246,14 +290,16 @@ def main():
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--core-only", action="store_true")
     parser.add_argument("--no-register", action="store_true")
+    parser.add_argument("--upgrade", action="store_true", help="仅备份并更新未经修改的 4.0 发行版")
     args = parser.parse_args()
+    require(not (args.upgrade and args.no_register), "升级与跳过登记不能同时使用")
     key = rt.platform_key()
     if key == "mac":
         require(
             int(platform.mac_ver()[0].split(".")[0]) >= 15, "这套锁定的 OpenCV 需要 macOS 15 或以上"
         )
     tree = verify_manifest()
-    dest = None if args.no_register else destination(tree)
+    dest = None if args.no_register else destination(tree, args.upgrade)
     require(not rt.OWNER and rt.ROOT == ROOT, "请在独立环境安装分享包")
     groups = pins(key)
     if args.core_only:
@@ -284,9 +330,9 @@ def main():
         *(["--core-only"] if args.core_only else []),
     )
     if dest:
-        register(dest, tree)
+        register(dest, tree, args.upgrade)
         print(
-            f"已安装到 {dest}\n新开 Codex 会话，输入 $linze-cover-studio。精修时附原片，只写文案给歌名和演唱信息就好。"
+            f"已安装到 {dest}\n新开 Codex 会话，输入 $linze-cover-studio。精修时附原片，只写文案给歌名和演唱信息就好。\n也可以说“给我一句只选封面、不动成片的提示词”。"
         )
     else:
         print("校验完成。没有更改 Codex 的技能目录。")

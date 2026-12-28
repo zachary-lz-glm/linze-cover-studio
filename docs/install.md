@@ -12,7 +12,7 @@ Intel Mac、手机端以及其他 CPU 架构暂无对应的完整安装包。第
 
 ## 想先检查脚本再运行
 
-打开 [install.sh](../install.sh)，检查固定版本和 SHA-256。也可以直接从 [v4.0.0](https://github.com/zachary-lz-glm/linze-cover-studio/releases/tag/v4.0.0) 同时下载 `linze-cover-studio.zip` 和 `SHA256SUMS.txt`。Mac 在下载目录运行下面的命令。
+打开 [install.sh](../install.sh)，检查固定版本和 SHA-256。也可以直接从 [v4.1.0](https://github.com/zachary-lz-glm/linze-cover-studio/releases/tag/v4.1.0) 同时下载 `linze-cover-studio.zip` 和 `SHA256SUMS.txt`。Mac 在下载目录运行下面的命令。
 
 ```bash
 shasum -a 256 -c SHA256SUMS.txt
@@ -21,6 +21,20 @@ shasum -a 256 -c SHA256SUMS.txt
 输出为 `linze-cover-studio.zip: OK` 后再完整解压。摘要能发现不完整或误传的文件，不能替代核实来源。脚本没有 Apple 签名或公证。设备限制脚本时按正常流程核实来源，不要关闭安全保护。
 
 若已克隆本仓库且核对过来源，可在仓库根目录执行 `bash skills/Start-Mac.command`，Windows 则用 `skills\Start-Windows.cmd`。GitHub 的 Code → Download ZIP 会多一层源码目录，入口也在 skills 下。
+
+## 从 4.0 更新
+
+想直接拿提示词，可以看[20 个场景](../skills/linze-cover-studio/references/prompts.md)，无需重装。要让新默认句出现在 Codex 里，请更新已安装的 Skill。
+
+Apple 芯片 Mac 在检查[安装脚本](../install.sh)后执行下面这条命令。
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/zachary-lz-glm/linze-cover-studio/v4.1.0/install.sh | bash -s -- --upgrade
+```
+
+也可以完整解压新版 ZIP，在里面运行 `bash Start-Mac.command --upgrade`。Windows PowerShell 用 `.\Start-Windows.cmd --upgrade`，Linux 用 `bash start-linux.sh --upgrade`。
+
+只接受未经修改的 4.0 正式版。自检通过后旧目录会移入与 skills 平级的 linze-backups，终端会打印备份位置。遇到个人版软链接、新增文件或改过的脚本时保留原样。请保留原目录，让 Codex 比对差异后再决定是否迁移。不要用第三方强制覆盖命令代替备份。
 
 ## 安装到哪里
 
