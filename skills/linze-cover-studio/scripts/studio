@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+if [ -f "$(dirname "$0")/owner.json" ] && [ -z "${LINZE_HOME:-}${LINZE_RUNTIME:-}" ]; then
+    exec python3 -B "$(dirname "$0")/studio.py" "$@"
+fi
+root="${LINZE_RUNTIME:-${LINZE_HOME:-$HOME/.linze-cover-studio}/v4}"
+if [ ! -x "$root/core/bin/python" ]; then
+    echo '未找到独立环境，请从原分享包运行安装入口。' >&2
+    exit 2
+fi
+exec "$root/core/bin/python" -E -s -B "$(dirname "$0")/studio.py" "$@"

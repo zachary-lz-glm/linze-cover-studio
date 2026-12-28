@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+<title id="title">林泽翻唱工作室</title>
+<desc id="desc">Linze Cover Studio. A vertical viewfinder selects a phrase from a stylized waveform.</desc>
+<rect width="1200" height="320" rx="16" fill="#151a19"/>
+<g font-family="SFMono-Regular,Consolas,monospace" fill="#efede4">
+<circle cx="63" cy="63" r="6" fill="#fb6b47"/>
+<text x="84" y="69" font-size="17" letter-spacing="3">LINZE COVER STUDIO</text>
+<text x="55" y="176" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="66" font-weight="600" letter-spacing="1">林泽翻唱工作室</text>
+<path d="M58 228H96" stroke="#fb6b47" stroke-width="2"/>
+<text x="113" y="236" fill="#ccd2c9" font-size="24" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif" letter-spacing="3">留住现场，听清你的声音</text>
+<g stroke="#56625e" stroke-width=".75" opacity=".46">
+<path d="M580 88H1160M580 232H1160M650 46V274M721 46V274M792 46V274M863 46V274M934 46V274M1005 46V274M1076 46V274"/>
+</g>
+<rect x="798" y="45" width="130" height="230" fill="#ff9372" opacity=".055"/>
+<g stroke-linecap="round" stroke-width="2.6">
+<path d="M565 156.4v7.2" stroke="#9ca79f" opacity="0.42"/>
+<path d="M570 154.5v11.0" stroke="#9ca79f" opacity="0.44"/>
+<path d="M575 153.9v12.2" stroke="#9ca79f" opacity="0.46"/>
+<path d="M580 148.5v23.0" stroke="#9ca79f" opacity="0.48"/>
+<path d="M585 149.3v21.4" stroke="#9ca79f" opacity="0.51"/>
+<path d="M590 150.4v19.2" stroke="#9ca79f" opacity="0.53"/>
+<path d="M595 152.3v15.4" stroke="#9ca79f" opacity="0.55"/>
+<path d="M600 153.8v12.4" stroke="#9ca79f" opacity="0.57"/>
+<path d="M605 151.3v17.3" stroke="#9ca79f" opacity="0.59"/>
+<path d="M610 153.9v12.2" stroke="#9ca79f" opacity="0.61"/>
+<path d="M615 154.7v10.6" stroke="#9ca79f" opacity="0.63"/>
+<path d="M620 156.8v6.4" stroke="#9ca79f" opacity="0.64"/>
+<path d="M625 156.9v6.2" stroke="#9ca79f" opacity="0.66"/>
+<path d="M630 156.0v8.1" stroke="#9ca79f" opacity="0.68"/>
+<path d="M635 154.4v11.1" stroke="#9ca79f" opacity="0.70"/>
+<path d="M640 150.7v18.7" stroke="#9ca79f" opacity="0.72"/>
+<path d="M645 152.2v15.7" stroke="#9ca79f" opacity="0.74"/>
+<path d="M650 148.8v22.3" stroke="#9ca79f" opacity="0.76"/>
+<path d="M655 149.4v21.1" stroke="#9ca79f" opacity="0.77"/>
+<path d="M660 141.0v38.0" stroke="#9ca79f" opacity="0.79"/>
+<path d="M665 136.6v46.7" stroke="#9ca79f" opacity="0.81"/>
+<path d="M670 142.0v35.9" stroke="#9ca79f" opacity="0.83"/>
+<path d="M675 144.1v31.9" stroke="#9ca79f" opacity="0.84"/>
+<path d="M680 152.3v15.4" stroke="#9ca79f" opacity="0.86"/>
+<path d="M685 148.7v22.6" stroke="#9ca79f" opacity="0.87"/>
+<path d="M690 151.6v16.9" stroke="#9ca79f" opacity="0.89"/>
+<path d="M695 153.1v13.8" stroke="#9ca79f" opacity="0.91"/>
+<path d="M700 155.8v8.3" stroke="#9ca79f" opacity="0.92"/>
+<path d="M705 157.4v5.1" stroke="#9ca79f" opacity="0.94"/>
+<path d="M710 157.6v4.8" stroke="#9ca79f" opacity="0.94"/>
+<path d="M715 157.8v4.3" stroke="#9ca79f" opacity="0.94"/>
+<path d="M720 157.0v6.0" stroke="#9ca79f" opacity="0.94"/>
+<path d="M725 155.8v8.4" stroke="#9ca79f" opacity="0.94"/>
+<path d="M730 153.9v12.3" stroke="#9ca79f" opacity="0.94"/>
+<path d="M735 153.6v12.8" stroke="#9ca79f" opacity="0.94"/>
+<path d="M740 153.9v12.2" stroke="#9ca79f" opacity="0.94"/>
+<path d="M745 153.3v13.4" stroke="#9ca79f" opacity="0.94"/>
+<path d="M750 155.3v9.3" stroke="#9ca79f" opacity="0.94"/>
+<path d="M755 154.3v11.4" stroke="#9ca79f" opacity="0.94"/>
+<path d="M760 155.2v9.6" stroke="#9ca79f" opacity="0.94"/>
+<path d="M765 152.0v16.0" stroke="#9ca79f" opacity="0.94"/>
+<path d="M770 146.4v27.2" stroke="#9ca79f" opacity="0.94"/>
+<path d="M775 139.8v40.5" stroke="#fb6b47" opacity="0.94"/>
+<path d="M780 130.2v59.6" stroke="#fb6b47" opacity="0.94"/>
+<path d="M785 140.2v39.5" stroke="#fb6b47" opacity="0.94"/>
+<path d="M790 130.7v58.5" stroke="#fb6b47" opacity="0.94"/>
+<path d="M795 133.0v53.9" stroke="#fb6b47" opacity="0.94"/>
+<path d="M800 110.5v98.9" stroke="#fb6b47" opacity="0.94"/>
+<path d="M805 107.7v104.7" stroke="#fb6b47" opacity="0.94"/>
+<path d="M810 121.1v77.7" stroke="#fb6b47" opacity="0.94"/>
+<path d="M815 125.8v68.4" stroke="#fb6b47" opacity="0.94"/>
+<path d="M820 141.1v37.7" stroke="#fb6b47" opacity="0.94"/>
+<path d="M825 126.0v68.0" stroke="#fb6b47" opacity="0.94"/>
+<path d="M830 132.8v54.4" stroke="#fb6b47" opacity="0.94"/>
+<path d="M835 132.7v54.5" stroke="#fb6b47" opacity="0.94"/>
+<path d="M840 141.6v36.8" stroke="#fb6b47" opacity="0.94"/>
+<path d="M845 146.1v27.8" stroke="#fb6b47" opacity="0.94"/>
+<path d="M850 135.3v49.3" stroke="#fb6b47" opacity="0.94"/>
+<path d="M855 129.5v61.1" stroke="#fb6b47" opacity="0.94"/>
+<path d="M860 101.6v116.8" stroke="#fb6b47" opacity="0.94"/>
+<path d="M865 113.9v92.2" stroke="#fb6b47" opacity="0.94"/>
+<path d="M870 109.1v101.8" stroke="#fb6b47" opacity="0.94"/>
+<path d="M875 113.8v92.4" stroke="#fb6b47" opacity="0.94"/>
+<path d="M880 98.5v123.1" stroke="#fb6b47" opacity="0.94"/>
+<path d="M885 67.4v185.1" stroke="#fb6b47" opacity="0.94"/>
+<path d="M890 95.2v129.6" stroke="#fb6b47" opacity="0.94"/>
+<path d="M895 99.6v120.8" stroke="#fb6b47" opacity="0.94"/>
+<path d="M900 135.2v49.6" stroke="#fb6b47" opacity="0.94"/>
+<path d="M905 128.6v62.8" stroke="#fb6b47" opacity="0.94"/>
+<path d="M910 130.9v58.2" stroke="#fb6b47" opacity="0.94"/>
+<path d="M915 131.7v56.6" stroke="#fb6b47" opacity="0.94"/>
+<path d="M920 128.4v63.2" stroke="#fb6b47" opacity="0.94"/>
+<path d="M925 141.6v36.9" stroke="#fb6b47" opacity="0.94"/>
+<path d="M930 136.1v47.9" stroke="#fb6b47" opacity="0.94"/>
+<path d="M935 143.8v32.3" stroke="#fb6b47" opacity="0.94"/>
+<path d="M940 137.9v44.2" stroke="#fb6b47" opacity="0.94"/>
+<path d="M945 137.6v44.9" stroke="#fb6b47" opacity="0.94"/>
+<path d="M950 137.8v44.5" stroke="#9ca79f" opacity="0.94"/>
+<path d="M955 133.5v53.0" stroke="#9ca79f" opacity="0.94"/>
+<path d="M960 135.9v48.1" stroke="#9ca79f" opacity="0.94"/>
+<path d="M965 103.1v113.9" stroke="#9ca79f" opacity="0.94"/>
+<path d="M970 105.7v108.6" stroke="#9ca79f" opacity="0.94"/>
+<path d="M975 97.2v125.6" stroke="#9ca79f" opacity="0.94"/>
+<path d="M980 121.4v77.2" stroke="#9ca79f" opacity="0.94"/>
+<path d="M985 129.8v60.5" stroke="#9ca79f" opacity="0.94"/>
+<path d="M990 119.6v80.7" stroke="#9ca79f" opacity="0.94"/>
+<path d="M995 126.7v66.6" stroke="#9ca79f" opacity="0.94"/>
+<path d="M1000 125.0v70.1" stroke="#9ca79f" opacity="0.94"/>
+<path d="M1005 144.8v30.4" stroke="#9ca79f" opacity="0.94"/>
+<path d="M1010 148.7v22.7" stroke="#9ca79f" opacity="0.94"/>
+<path d="M1015 152.9v14.3" stroke="#9ca79f" opacity="0.94"/>
+<path d="M1020 152.9v14.1" stroke="#9ca79f" opacity="0.94"/>
+<path d="M1025 152.7v14.7" stroke="#9ca79f" opacity="0.94"/>
+<path d="M1030 154.3v11.4" stroke="#9ca79f" opacity="0.94"/>
+<path d="M1035 153.3v13.4" stroke="#9ca79f" opacity="0.92"/>
+<path d="M1040 154.9v10.1" stroke="#9ca79f" opacity="0.91"/>
+<path d="M1045 149.7v20.7" stroke="#9ca79f" opacity="0.89"/>
+<path d="M1050 146.1v27.9" stroke="#9ca79f" opacity="0.87"/>
+<path d="M1055 142.2v35.7" stroke="#9ca79f" opacity="0.86"/>
+<path d="M1060 141.7v36.7" stroke="#9ca79f" opacity="0.84"/>
+<path d="M1065 149.1v21.8" stroke="#9ca79f" opacity="0.83"/>
+<path d="M1070 143.0v34.0" stroke="#9ca79f" opacity="0.81"/>
+<path d="M1075 144.8v30.3" stroke="#9ca79f" opacity="0.79"/>
+<path d="M1080 138.3v43.5" stroke="#9ca79f" opacity="0.77"/>
+<path d="M1085 144.8v30.4" stroke="#9ca79f" opacity="0.76"/>
+<path d="M1090 149.9v20.1" stroke="#9ca79f" opacity="0.74"/>
+<path d="M1095 152.4v15.2" stroke="#9ca79f" opacity="0.72"/>
+<path d="M1100 154.5v11.0" stroke="#9ca79f" opacity="0.70"/>
+<path d="M1105 153.3v13.3" stroke="#9ca79f" opacity="0.68"/>
+<path d="M1110 155.7v8.6" stroke="#9ca79f" opacity="0.66"/>
+<path d="M1115 156.5v7.0" stroke="#9ca79f" opacity="0.64"/>
+<path d="M1120 157.5v5.0" stroke="#9ca79f" opacity="0.63"/>
+<path d="M1125 157.2v5.5" stroke="#9ca79f" opacity="0.61"/>
+<path d="M1130 155.4v9.2" stroke="#9ca79f" opacity="0.59"/>
+<path d="M1135 153.0v14.1" stroke="#9ca79f" opacity="0.57"/>
+<path d="M1140 148.5v23.0" stroke="#9ca79f" opacity="0.55"/>
+<path d="M1145 152.5v15.1" stroke="#9ca79f" opacity="0.53"/>
+<path d="M1150 152.0v16.0" stroke="#9ca79f" opacity="0.51"/>
+<path d="M1155 154.4v11.3" stroke="#9ca79f" opacity="0.48"/>
+<path d="M1160 155.0v9.9" stroke="#9ca79f" opacity="0.46"/>
+<path d="M1165 156.7v6.7" stroke="#9ca79f" opacity="0.44"/>
+<path d="M1170 157.9v4.3" stroke="#9ca79f" opacity="0.42"/>
+<path d="M1175 158.1v3.8" stroke="#9ca79f" opacity="0.40"/>
+<path d="M1180 158.2v3.6" stroke="#9ca79f" opacity="0.38"/>
+<path d="M1185 158.2v3.6" stroke="#9ca79f" opacity="0.36"/>
+<path d="M1190 158.2v3.6" stroke="#9ca79f" opacity="0.34"/>
+<path d="M1195 158.2v3.6" stroke="#9ca79f" opacity="0.32"/>
+<path d="M1200 158.2v3.6" stroke="#9ca79f" opacity="0.29"/>
+<path d="M1205 158.2v3.6" stroke="#9ca79f" opacity="0.27"/>
+<path d="M1210 158.2v3.6" stroke="#9ca79f" opacity="0.25"/>
+</g>
+<path d="M798 71V45H824M902 45H928V71M928 249V275H902M824 275H798V249" fill="none" stroke-width="3" stroke="#f1eada"/>
+<text x="948" y="57" font-size="14" fill="#d0d5cb">9:16</text>
+<text x="1142" y="277" font-size="14" fill="#a0a99d" text-anchor="end" letter-spacing="2">V 4.0</text>
+</g>
+</svg>

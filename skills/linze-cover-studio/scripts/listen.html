@@ -1,0 +1,49 @@
+<!doctype html><html lang=zh-Hans><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>翻唱工作室 · 同一句试听</title>
+<style>
+*{box-sizing:border-box}body{background:#10141c;color:#f5f2eb;margin:0;font:16px/1.7 system-ui,sans-serif;display:grid;min-height:100svh;place-items:center}
+main{width:min(640px,91vw);padding:32px 0}header,section{display:flex;gap:10px;align-items:center;justify-content:space-between}header{border-bottom:1px solid #ffffff33;padding:0 0 20px}i{font:italic 27px Georgia}h1{font:500 clamp(25px,6vw,40px)/1.3 "Songti SC",serif;margin:1em 0 .4em}small,output,p{color:#b8c1ce;font-size:14px}p{min-height:3.4em}button{cursor:pointer;font:inherit;font-size:clamp(14px,3.9vw,16px);border:1px solid #586274;background:#1e2736;padding:10px 6px;min-width:66px;border-radius:6px;color:inherit}button[aria-pressed=true],#go{background:#e3f6a0;color:#121a14}#go{min-width:88px}#take button{flex:1}#take{margin:22px 0}input{accent-color:#e3f6a0;width:100%;margin:22px 0 10px}output{font-variant-numeric:tabular-nums}footer{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}footer button{font-size:14px;padding:9px 14px}button:focus-visible{outline:2px solid white;outline-offset:3px}@media(prefers-color-scheme:light){body{background:#f7f6f0;color:#141e2c}small,output,p{color:#525b68}header{border-color:#10182033}button{background:white;color:#222}button[aria-pressed=true],#go{color:white;background:#1d3d39}input{accent-color:#18514b}button:focus-visible{outline-color:#18514b}}
+#take{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr))}#take button{overflow-wrap:anywhere;min-height:48px;height:100%}#seek{min-height:26px}#take button:focus-visible{outline-offset:3px}
+@media(max-width:540px){#take[data-n="4"],#take[data-n="5"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){#take[data-n="5"] button:last-child{grid-column:1/-1}}</style><main><header><i>Lin Ze</i><small>本地试听　·　同响度</small></header><h1>先听感觉，再看版本。</h1>
+<p id="tip">循环播放，切换时停留在同一个字。比较咬字是否清楚，高音有没有变硬，尾音还有没有呼吸。</p>
+<section id="take" aria-label="试听版本"></section>
+<input type=range id=seek aria-label="试听进度" min=0 max=1 step=.001 value=0>
+<section><button id=go>播放</button><output id=counter>0.0 秒</output></section>
+<footer><button id=mono aria-pressed="false">立体声</button><button id=blind aria-pressed="false">盲听</button><button id=reset>回到开头</button></footer>
+<p id=state role=status>私人试听，请勿随发帖包分享。戴耳机和用外放各听一次。</p></main>
+<script>
+const $=id=>document.getElementById(id), raw=AUDIO_JSON, labels=LABELS_JSON
+const buttons=labels.map((name,i)=>{const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(i===0));$('take').append(b);return b})
+$('take').style.setProperty('--columns',String(labels.length))
+$('take').dataset.n=labels.length
+const indices=()=>labels.map((_,i)=>i)
+$('tip').textContent='点击版本或按 A–'+String.fromCharCode(64+labels.length)+'，在同一个字上切换。听字头、发力和尾音，再选更自然的一版。'
+let ctx,bus,buffers,voices=[],idx=0,map=indices(),hidden=false,at=0,t0=0,loop=0,rev=0
+function clock(){return voices.length?(at+Math.max(0,ctx.currentTime-t0))%buffers[0].duration:at}
+function draw(){if(!buffers)return;const p=clock();$('counter').textContent=p.toFixed(1)+' / '+buffers[0].duration.toFixed(1)+' 秒';$('seek').value=p/buffers[0].duration;if(voices.length)loop=requestAnimationFrame(draw)}
+function halt(){rev++;at=clock();cancelAnimationFrame(loop);voices.forEach(o=>{o.s.stop();o.s.disconnect();o.g.disconnect()});voices=[];$('go').textContent='播放';draw()}
+function select(j){idx=j;buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',i===j);b.textContent=hidden?'试听 '+(i+1):labels[map[i]]});voices.forEach(({g},i)=>{const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(i===map[j]?1:0,t+.02)})}
+function mode(){if(!bus)return;bus.channelCountMode='explicit';bus.channelInterpretation='speakers';bus.channelCount=$('mono').getAttribute('aria-pressed')==='true'?1:2}
+async function play(){
+const sequence=++rev
+try{
+if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();bus=ctx.createGain();bus.connect(ctx.destination);mode()}
+await ctx.resume()
+if(!buffers){buffers=await Promise.all(raw.map(s=>ctx.decodeAudioData(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer)));at=+$('seek').value*buffers[0].duration}
+if(sequence!==rev)return
+voices=buffers.map((f,i)=>{const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=f;s.loop=true;g.gain.value=map[idx]===i?1:0;s.connect(g);g.connect(bus);return{s,g}})
+t0=ctx.currentTime+.025;at%=buffers[0].duration;voices.forEach(o=>o.s.start(t0,at));$('go').textContent='暂停';draw()
+}catch(e){halt();$('state').textContent='未能播放，请使用本机浏览器打开完整文件。'}
+}
+function seek(t){const run=voices.length;halt();$('seek').value=t;if(buffers)at=t*buffers[0].duration;draw();if(run)play()}
+$('go').onclick=()=>voices.length?halt():play();$('seek').oninput=e=>seek(+e.target.value);$('reset').onclick=()=>seek(0)
+buttons.forEach((b,i)=>b.onclick=()=>select(i))
+$('mono').onclick=()=>{let on=$('mono').getAttribute('aria-pressed')!=='true';$('mono').setAttribute('aria-pressed',on);$('mono').textContent=on?'单声道':'立体声';mode()}
+$('blind').onclick=()=>{hidden=!hidden;$('blind').setAttribute('aria-pressed',hidden);$('blind').textContent=hidden?'揭晓':'盲听';if(hidden){for(let j=map.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[map[j],map[k]]=[map[k],map[j]]}select(0);$('state').textContent='已打乱顺序。选你最喜欢的版本，再揭晓。'}else{const picked=map[idx];$('state').textContent='刚才选中 '+labels[picked];map=indices();select(picked)}}
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.repeat)return
+  const i='abcde'.indexOf(e.key.toLowerCase())
+  if(i>=0&&i<buttons.length){e.preventDefault();select(i)}
+})
+window.addEventListener('pagehide',halt)
+</script></html>

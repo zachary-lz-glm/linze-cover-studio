@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.cmd -text whitespace=cr-at-eol
+*.onnx binary
+*.ttf binary
+skills/linze-cover-studio/assets/OFL.txt -text whitespace=-blank-at-eol
