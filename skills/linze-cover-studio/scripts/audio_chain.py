@@ -41,7 +41,7 @@ def knots(rows, lo, hi, bound, strict=False):
     return t, vals
 
 
-def correct(x, moves):
+def correct(x, moves, stereo=False, *, validate_only=False):
     import parselmouth as pm
     from parselmouth.praat import call
 
@@ -83,39 +83,65 @@ def correct(x, moves):
             return hz[(hz > 0) & (pos >= a) & (pos <= b)]
 
         before = sample(mono)
-        selection_t, selection_hz, _ = pitched(mono, f0, f1)
+        selection_t, selection_hz, strength = pitched(mono, f0, f1)
         jumps = [t + start for t in octave_edges(selection_t, selection_hz) if a <= t + start <= b]
         need(
             not jumps,
             f"校音范围内疑似八度突跳 {jumps[:4]}。先复核断点两侧的谐波间距、缩窄合理音域或旁路此处。",
         )
         need(len(before) >= max(8, (b - a) * 65), "稳定有声证据不足，撤回此处校音并重新定位")
-        src = pm.Sound(mono.astype("float64"), sampling_frequency=RATE)
-        manip = call(src, "To Manipulation", 0.005, f0, f1)
-        orig = call(manip, "Extract pitch tier")
-        tier = call("Create PitchTier", "correction", 0.0, len(mono) / RATE)
-        for n in range(1, call(orig, "Get number of points") + 1):
-            time = call(orig, "Get time from index", n)
-            hz = call(orig, "Get value at index", n)
-            pos = time + start
-            cent = (
-                (float(arc(pos)) if a < pos < b else 0.0)
-                if arc is not None
-                else np.interp(pos, block_times, block_offsets)
+        if validate_only:
+            # Check the singer and interval here; period-splice constraints belong only
+            # to the linked renderer. A short, small shift may need another renderer.
+            valid = (selection_hz > 0) & (strength > 0.56)
+            inside = (selection_t + start > a) & (selection_t + start < b)
+            need(inside.any() and np.mean(valid[inside]) >= 0.76, "校音缺少连续的单声线")
+            good = selection_t[valid & inside] + start
+            need(np.diff(np.r_[a, good, b]).max() < 0.06, "稳定音中断，保留原声")
+            audit.append({"start": a, "end": b, "why": step["why"], "shape": shape})
+            continue
+        if stereo:
+            from acoustics import linked
+
+            def offset(pos, arc=arc, block_times=block_times, block_offsets=block_offsets):
+                return arc(pos) if arc is not None else np.interp(pos, block_times, block_offsets)
+
+            linked_output = linked(
+                z, selection_t + start, selection_hz, strength, a, b, offset, start
             )
-            call(tier, "Add point", time, hz * 2 ** (cent / 1200))
-        call([tier, manip], "Replace pitch tier")
-        y = call(manip, "Get resynthesis (overlap-add)").values[0][: len(mono)].astype("float32")
-        need(len(y) == len(mono), "校音改变时间长度，禁止写回")
-        times = np.arange(len(y)) / RATE + start
-        blend = np.clip(np.minimum(times - a, b - times) / 0.055, 0, 1)
-        blend = (blend**2 * (3 - 2 * blend)).astype("float32")
+            out[i:j] += linked_output - z
+            y = linked_output.mean(axis=1)
+        else:
+            src = pm.Sound(mono.astype("float64"), sampling_frequency=RATE)
+            manip = call(src, "To Manipulation", 0.005, f0, f1)
+            orig = call(manip, "Extract pitch tier")
+            tier = call("Create PitchTier", "correction", 0.0, len(mono) / RATE)
+            for n in range(1, call(orig, "Get number of points") + 1):
+                time = call(orig, "Get time from index", n)
+                hz = call(orig, "Get value at index", n)
+                pos = time + start
+                cent = (
+                    (float(arc(pos)) if a < pos < b else 0.0)
+                    if arc is not None
+                    else np.interp(pos, block_times, block_offsets)
+                )
+                call(tier, "Add point", time, hz * 2 ** (cent / 1200))
+            call([tier, manip], "Replace pitch tier")
+            y = (
+                call(manip, "Get resynthesis (overlap-add)")
+                .values[0][: len(mono)]
+                .astype("float32")
+            )
+            need(len(y) == len(mono), "校音改变时间长度，禁止写回")
+            times = np.arange(len(y)) / RATE + start
+            blend = np.clip(np.minimum(times - a, b - times) / 0.055, 0, 1)
+            blend = (blend**2 * (3 - 2 * blend)).astype("float32")
 
-        def power(s):
-            return np.maximum(0.0, ndi.uniform_filter1d(s * s, 4201)) + 1e-7
+            def power(s):
+                return np.maximum(0.0, ndi.uniform_filter1d(s * s, 4201)) + 1e-7
 
-        y *= np.sqrt(power(mono) / power(y)).clip(0.91, 1.10)
-        out[i:j] += blend[:, None] * ((y - mono)[:, None] - 0.68 * (z - mono[:, None]))
+            y *= np.sqrt(power(mono) / power(y)).clip(0.91, 1.10)
+            out[i:j] += blend[:, None] * ((y - mono)[:, None] - 0.68 * (z - mono[:, None]))
         after = sample(out[i:j].mean(axis=1))
         need(len(after) >= 8 and np.isfinite(y).all(), "修后音高不可复核，已停止本次处理")
 
@@ -128,6 +154,8 @@ def correct(x, moves):
         concerns = []
         if original_span >= 14 and updated_span < 0.65 * original_span:
             concerns.append("起伏收窄，检查是否把颤动、滑入或发力感压没了")
+        if updated_span > max(original_span * 1.5, original_span + 25):
+            concerns.append("起伏明显扩大，检查介入过量、辅音或换声是否被带入")
         if max(original_span, updated_span) > 900:
             concerns.append("跨度接近八度，核对谐波间距、前后连续性与音区，勿直接采纳")
         audit.append(
@@ -267,7 +295,7 @@ def mix(args):
     log = []
     need(isinstance(c["voices"], list) and c["voices"], "缺人声轨")
     for voice in c["voices"]:
-        keys(voice, shared + " role kind edits")
+        keys(voice, shared + " role kind edits stereo_locked")
         need(
             voice.get("kind") in ("solo_mic", "vocal_group")
             and isinstance(voice.get("role"), str)
@@ -276,7 +304,7 @@ def mix(args):
         )
         x = unique(voice)
         edits = voice.get("edits", [])
-        tuned, history = correct(x, edits)
+        tuned, history = correct(x, edits, voice.get("stereo_locked", False))
         b += process(x, voice)
         final += process(tuned, voice)
         log.append({"role": voice["role"], "moves": history})
@@ -293,7 +321,7 @@ def mix(args):
         "samples": len(b),
         "LUFS_after_shared_trim": round(float(target + 20 * np.log10(trim)), 2),
         "voices": log,
-        "note": "两版使用相同音量处理，优先留真峰余量。听审后单独制作成片母带。整段未做自动限幅、时间剪切或自动纠音。",
+        "note": "两版各自归一到目标响度，再共同留真峰余量。全局增益可能不同。听审后单独制作成片母带。整段未做自动限幅、时间剪切或自动纠音。",
     }
     (d / "audit.json").write_text(dump(report))
     return report

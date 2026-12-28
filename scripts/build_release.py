@@ -14,6 +14,8 @@ KITS = ROOT / "skills"
 SKILL = KITS / "linze-cover-studio"
 OUTER = (
     "Start-Mac.command",
+    "完整安装-Mac.command",
+    "一键剪片.command",
     "Start-Windows.cmd",
     "install.py",
     "start-linux.sh",

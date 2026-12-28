@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-RELEASE = "4.1.0"
+RELEASE = "4.4.0"
 HOME = (
     Path(os.environ.get("LINZE_HOME") or Path.home() / ".linze-cover-studio").expanduser().resolve()
 )

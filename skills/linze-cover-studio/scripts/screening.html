@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' file:; img-src 'self' file: data:">
+<title>同帧对照 · 林泽翻唱工作室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101319;color:#f7f4ed;font:15px/1.6 -apple-system,"PingFang SC","Microsoft Yahei",sans-serif}
+body{min-height:100svh;display:grid;place-items:center;padding:24px 4vw;background:radial-gradient(ellipse at 12% -30%,#27374b,transparent 60%),#0e1117}
+main{display:grid;grid-template-columns: minmax(320px,1fr) min(65vw,83svh);gap:clamp(30px,5vw,100px);align-items:center;width:min(1300px,100%)}
+header{font-size:13px;color:#d9cdc0;letter-spacing:.14em;font-weight:600;display:flex;gap:9px;align-items:center}
+svg{width:30px;height:28px;stroke:#fdc18b;stroke-width:2;stroke-linecap:round}
+h1{font:600 clamp(40px,4.4vw,70px)/1.15 "Songti SC",serif;margin:5vh 0 15px;letter-spacing:.06em}
+p{font-size:15px;color:#c0c7d2;margin:0 0 30px;max-width:25em}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+button{appearance:none;border:none;border-radius:11px;cursor:pointer;color:inherit;font:inherit;padding:11px 16px;background:#242b36;transition:background-color .14s ease,box-shadow .18s ease}
+button:hover{background:#353e4c}button:focus-visible,input:focus-visible{outline:3px solid #a6dafa;outline-offset:4px}
+button[aria-pressed=true],.play{background:#ffd2aa;color:#25170c;font-weight:630}
+.shot{position:relative;padding:0;overflow:hidden;display:block}
+.shot[aria-pressed=true]{box-shadow:0 0 0 2px #ffd2aa}
+video{display:block;width:100%;aspect-ratio:9/16;background:#090a0d;object-fit:contain}
+.tag{position:absolute;left:13px;top:13px;padding:4px 11px;background:#0c1220bd;border-radius:7px;font-size:13px;color:#fff}
+.shot[aria-pressed=true] .tag{background:#ffd2aa;color:#21170e}
+.choices{display:flex;gap:8px;margin:14px 0}.choices button{flex:1}
+.transport{display:flex;gap:15px;align-items:center;margin:20px 0}
+.play{min-width:76px}.play:hover,button:not(.shot)[aria-pressed=true]:hover{background:#ffe2c9}
+input{flex:1;min-width:60px;cursor:pointer;accent-color:#ffc896}
+output{color:#ddd;white-space:nowrap;font:13px ui-monospace,monospace}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:19px}
+nav button{text-align:left;font-size:14px;display:flex;align-items:center;gap:10px;padding:11px 12px}
+small{font:12px ui-monospace,monospace;color:#e9bd97}
+footer{color:#a5b1c0;font-size:12px;line-height:1.8}#state{display:block;min-height:23px;color:#f6c59c}
+@media(max-width:940px){main{grid-template-columns:1fr;max-width:660px;gap:16px}body{padding:15px} .pair{grid-row:1;max-width:min(96%,61svh);justify-self:center}
+header,h1,p{display:none} .choices{margin:0 0 8px}.transport{margin:12px 0}nav{margin-bottom:8px}.tag{left:7px;top:7px;font-size:12px}footer{font-size:12px} }
+@media(max-width:450px){.pair{max-width:100%;gap:9px}.play{min-width:64px}.transport{gap:9px}nav button{font-size:13px;gap:6px;padding:10px 8px}output{font-size:12px}}
+.solo .pair{width:min(100%,46.2svh);justify-self:center;grid-template-columns:1fr}
+.solo .shot{grid-column:1;grid-row:1}
+.solo .shot[aria-pressed=false]{visibility:hidden;pointer-events:none}
+#pairMode[hidden]{display:none}
+#pairMode{white-space:nowrap}
+nav button[aria-current=true]{background:#424b5a;box-shadow:inset 3px 0 0 #ffd2aa}
+footer .key{border:1px solid #667080;padding:1px 5px;border-radius:4px}
+@media(max-width:940px){.solo .pair{max-width:min(100%,30svh)}}
+@media(max-width:490px){.choices button{padding:10px 6px;font-size:14px}}
+.joined{display:block;position:relative;overflow:hidden;border-radius:12px;width:100%}
+.joined video{aspect-ratio:18/16;object-fit:cover}
+.joined .shot{position:absolute;top:0;left:0;width:50%;height:100%;background:transparent;transition:none;box-shadow:none;border-radius:0}
+.joined .shot:last-child{left:50%;border-left:3px solid #12161c}
+.joined .shot:focus-visible{outline-offset:-4px}
+.solo .joined video{aspect-ratio:9/16;object-position:left}
+.solo.showB .joined video{object-position:right}
+.solo .joined .shot[aria-pressed=true]{left:0;width:100%;border:0}
+footer a{color:#f1cfad;text-underline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main><section>
+<header><svg viewBox="0 0 32 30"><path d="M2 12v6m5-10v14m5-19v24m5-15v6m5-12v18m5-13v8"/></svg>林泽翻唱工作室</header>
+<h1>同帧对照</h1>
+<p>两版同时播放。点画面切换声音，留意歌声的远近、呼吸和收尾。暂停后可拖动进度条逐帧比较。</p>
+<div class="choices"><button data-track="0">A · 上一版</button><button data-track="1">B · 本次精修</button><button id="pairMode" hidden>并排</button></div>
+<div class="transport"><button class="play" id="play">播放</button><input type="range" id="seek" min="0" step="0.01" value="0" aria-label="进度"><output id="time"></output></div>
+<nav aria-label="重点复看" id="marks"></nav>
+<footer><span id="state" role="status"></span>按 A / B 切换声音，空格播放或暂停，左右键微调。<br>本地私看 · 浏览器按整片响度匹配，设备音量限制可能影响结果。</footer>
+</section>
+<div class="pair">
+<button data-track="0" class="shot" aria-label="听上一版"><video src="a.mp4" playsinline preload="auto"></video><span class="tag">A · 上一版</span></button>
+<button data-track="1" class="shot" aria-label="听本次精修"><video src="b.mp4" playsinline preload="auto"></video><span class="tag">B · 本次精修</span></button>
+</div></main>
+<script>
+const data=SCREENING_DATA;
+const videos=[...document.querySelectorAll('video')], choose=[...document.querySelectorAll('[data-track]')];
+const by=id=>document.getElementById(id), seek=by('seek'), play=by('play'), state=by('state');
+let selected=1, running=false, dragging=false, resume=false, solo=false, anim=0;
+function leader(){return data.sameAudio?0:selected}
+const both=by("pairMode");
+if(data.sameAudio){
+ document.querySelector('h1').textContent='画面对照';
+ document.querySelector('p').textContent='两版沿用同一条声音。并排看运镜，点 A 或 B 单独看一版。暂停后用方向键逐帧看表情和手势。';
+ document.querySelectorAll(".shot").forEach((el,i)=>el.setAttribute('aria-label',i?'单看本次精修':'单看上一版'));
+ both.hidden=false;
+ both.onclick=()=>pick(selected,false);
+ const footer=state.parentElement;
+ footer.replaceChildren(state,document.createTextNode("A / B 单看版本，S 并排，空格播放或暂停，← → 逐帧。"),document.createElement("br"),document.createTextNode("并排预览已重新编码。查看原文件　"));
+ ["a","b"].forEach((key,i)=>{const a=document.createElement("a");a.href=key+".mp4";a.textContent=i?"B 精修版":"A 上一版";a.target="_blank";a.rel="noopener";footer.append(a,document.createTextNode("　"))});
+}
+function clock(t){return Math.floor(t/60).toString().padStart(2,'0')+':'+Math.floor(t%60).toString().padStart(2,'0')}
+function pick(i,single=true){
+ selected=i;
+ solo=!!data.sameAudio&&single;
+ document.body.classList.toggle('solo',solo);
+ document.body.classList.toggle('showB',i===1);
+ both.setAttribute('aria-pressed',String(!solo));
+ videos.forEach((v,k)=>{v.muted=k!==leader();if(!v.muted)v.playbackRate=1;v.volume=data.volumes[k]});
+ choose.forEach(btn=>{
+  const on=Number(btn.dataset.track)===i&&(!data.sameAudio||solo);
+  btn.setAttribute("aria-pressed",String(on));
+  if(btn.classList.contains('shot')){btn.tabIndex=solo&&!on?-1:0;if(data.sameAudio)btn.setAttribute("aria-label",solo&&on?"返回并排":Number(btn.dataset.track)?"单看本次精修":"单看上一版")}
+ });
+ state.textContent=data.sameAudio?'声音已锁定　·　'+(solo?['A 上一版','B 本次精修'][i]:'双画面同步'):'当前声音　'+['A · 上一版','B · 本次精修'][selected]
+}
+function show(t){seek.value=t;
+ let active=-1;data.marks.forEach(([at],j)=>{if(at<=t&&t-at<4)active=j});
+ [...by('marks').children].forEach((m,i)=>{if((m.getAttribute('aria-current')==='true')!==(active===i))m.setAttribute('aria-current',String(active===i))});
+ by('time').textContent=clock(t)+' / '+clock(data.duration)}
+function pause(){running=false;cancelAnimationFrame(anim);videos.forEach(v=>{v.pause();v.playbackRate=1});play.textContent='播放'}
+function jump(t){const value=Math.max(0,Math.min(data.duration,t));videos.forEach(v=>{v.playbackRate=1;v.currentTime=value});show(value)}
+function frame(t,step=0){return (Math.max(0,Math.min(Math.round(data.duration*data.fps)-1,Math.floor(t*data.fps+.0001)+step))+.25)/data.fps}
+async function start(){
+ if(videos[leader()].currentTime>=data.duration-.05)jump(0);
+ try{await Promise.all(videos.map(v=>v.play()));running=true;play.textContent='暂停';tick()}
+ catch(e){pause();state.textContent='播放未开始。请用本机浏览器打开，并保留同目录的 MP4。'}
+}
+function tick(){
+ if(!running)return;
+ const master=leader(),v=videos[master],other=videos[1-master];
+ if(!dragging)show(v.currentTime);
+ if(other&&!v.seeking&&!other.seeking&&Math.abs(v.currentTime-other.currentTime)>.075)other.currentTime=v.currentTime;
+ anim=requestAnimationFrame(tick)
+}
+function toggle(){if(running){pause();jump(frame(videos[leader()].currentTime))}else start()}
+pick(1,false);seek.max=data.duration; show(0);play.onclick=toggle;
+videos.forEach((v,i)=>{v.onended=()=>{if(i===leader()){pause();jump(frame(data.duration));show(data.duration)}};v.onerror=()=>{state.textContent='视频未能读取，请保留与网页同目录的 MP4。'}});
+choose.forEach(btn=>btn.onclick=()=>{if(solo&&btn.classList.contains("shot"))pick(selected,false);else pick(Number(btn.dataset.track))});
+seek.onpointerdown=()=>{dragging=true;resume=running;pause()};
+seek.oninput=()=>jump(frame(Number(seek.value)));
+function endDrag(){if(!dragging)return;dragging=false;if(resume)start()}
+seek.onchange=endDrag;seek.onpointerup=endDrag;seek.onpointercancel=endDrag;
+for(const [at,caption] of data.marks){
+ const btn=document.createElement('button'),s=document.createElement('small');s.textContent=clock(at);
+ btn.append(s,document.createTextNode(caption));btn.onclick=()=>{jump(at); if(!running)start()};by('marks').append(btn)
+}
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ const k=e.key.toLowerCase();
+ if(k==='s'&&data.sameAudio){pick(selected,false);return}
+ if(k==='a'||k==='b'){pick(k==='a'?0:1);return}
+ if(k===' '){e.preventDefault();toggle();return}
+ if(e.target===seek&&!['arrowleft','arrowright'].includes(k))return;
+ if(k==='arrowleft'||k==='arrowright'){e.preventDefault();pause();jump(frame(videos[leader()].currentTime,k==='arrowleft'?-1:1))}
+});
+</script></html>

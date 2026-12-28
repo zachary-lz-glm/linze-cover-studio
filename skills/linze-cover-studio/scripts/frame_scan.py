@@ -22,9 +22,12 @@ def sample(src, info, lo, hi, step, rect, longest):
     need(min(w, h) >= 8, "取样区域太小")
     scale = min(1, longest / max(w, h))
     sw, sh = max(1, round(w * scale)), max(1, round(h * scale))
+    # Exact odd-offset crop on subsampled 10-bit HEVC can misalign the U/V planes.
+    # Convert before a non-even crop; preserve the caller's actual pixel rectangle.
+    pre = "format=rgb24," if (left | top | w | h) & 1 else ""
     vf = (
         f"select='isnan(prev_selected_t)+gte(t-prev_selected_t,{step})',"
-        f"crop={w}:{h}:{left}:{top}:exact=1,scale={sw}:{sh},format=rgb24,showinfo=checksum=0"
+        f"{pre}crop={w}:{h}:{left}:{top}:exact=1,scale={sw}:{sh},format=rgb24,showinfo=checksum=0"
     )
     cmd = [
         exe("ffmpeg"),

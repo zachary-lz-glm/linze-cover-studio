@@ -5,8 +5,9 @@ import subprocess
 from fractions import Fraction
 
 import numpy as np
-from listening import stats
 from scipy import signal
+
+from listening import stats
 from studio import RATE, exe, local, need, probe, read
 
 
@@ -173,3 +174,45 @@ def check(a):
         limitation="只能核对相对于所给音轨的时间连续性。嘴型、本人音色、审美和手机实播需分别核验。",
     )
     return report
+
+
+def edit_sync(unpitched, tuned, windows):
+    """Inspect energy envelopes around pitch edits, not the phase of a held vowel."""
+    need(
+        unpitched.ndim == tuned.ndim == 2
+        and unpitched.shape[1] == tuned.shape[1] == 2
+        and abs(len(unpitched) - len(tuned)) <= 1024,
+        "包络比较需要同一时轴，最多允许一帧 AAC 尾差",
+    )
+    n = min(len(unpitched), len(tuned))
+    results = []
+    for when in windows:
+        sec = float(when["time"])
+        lo = round(max(sec - 0.65, 0) * RATE)
+        hi = min(n, round((sec + 1.65) * RATE))
+        step = RATE // 500
+        count = (hi - lo) // step
+        need(count > 140, "包络窗口不足")
+
+        def envelope(x, lo=lo, count=count, step=step):
+            power = np.mean(x[lo : lo + count * step].reshape(count, -1).astype(float) ** 2, axis=1)
+            db = 10 * np.log10(signal.convolve(power, np.ones(12) / 12, mode="same").clip(1e-8))
+            return db[6:-6]
+
+        x, y = envelope(unpitched), envelope(tuned)
+        if min(x.std(), y.std()) < 0.55:
+            results.append({"time": sec, "status": "weak"})
+            continue
+        corr = np.array(
+            [np.corrcoef(x[50:-50], y[50 + k : len(y) - 50 + k])[0, 1] for k in range(-50, 51)]
+        )
+        lag = int(np.argmax(corr)) - 50
+        results.append(
+            {
+                "time": sec,
+                "zero_lag_corr": round(float(corr[50]), 4),
+                "peak_lag_ms": 2 * lag,
+                "status": "consistent" if abs(lag) <= 4 and corr[50] > 0.95 else "review",
+            }
+        )
+    return results

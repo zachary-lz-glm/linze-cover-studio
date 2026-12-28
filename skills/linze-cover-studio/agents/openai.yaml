@@ -1,4 +1,4 @@
 interface:
   display_name: "林泽翻唱工作室"
-  short_description: "从路演原片做到发帖，也能只听唱功、轻修一句、挑封面或写文案"
-  default_prompt: "$linze-cover-studio 帮我把这段路演制作成高质量翻唱短视频，保留我的唱法和真实五官，从修音、混音到运镜、封面和发布文案全部完成。"
+  short_description: "录音棚级精修、跟拍与自然人像，保留本人音色、长相和现场感"
+  default_prompt: "$linze-cover-studio 把这段路演做成录音棚级精修的翻唱短视频。保留我本人的音色、唱法、真实五官和现场感，完成修音、混音、运镜、封面和发布文案。"

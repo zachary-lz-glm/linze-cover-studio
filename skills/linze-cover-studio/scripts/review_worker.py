@@ -5,6 +5,7 @@ import math
 import sys
 
 import numpy as np
+
 from studio import call, dump, exe, local, need, probe, read
 
 
@@ -272,6 +273,8 @@ def details(req):
 
 if __name__ == "__main__":
     try:
+        from performance import compare_performance
+
         payload = json.load(sys.stdin)
         print(
             dump(
@@ -279,6 +282,7 @@ if __name__ == "__main__":
                     "result": {
                         "load_test": load_test,
                         "voice": pitch_review,
+                        "performance": compare_performance,
                         "subtitles": subtitles,
                         "details": details,
                     }[payload["mode"]](payload)

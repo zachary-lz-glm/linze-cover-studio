@@ -1,6 +1,6 @@
 # 本机工具
 
-按需组合。每个写操作的 `--out` 必须是未使用的新目录，绝不覆盖上版。不要把原片和模型写进技能目录。路径有空格时保留引号。工具读本地文件，不取网、不发帖。只有 `render` 会重新渲染视频，`post --out` 只复制已有成片。用户要求不出片时不渲染，也不主动打包。
+按需组合。每个写操作的 `--out` 必须是未使用的新目录，绝不覆盖上版。不要把原片和模型写进技能目录。路径有空格时保留引号。工具读本地文件，不取网、不发帖。`onecut` 和 `render` 会重新渲染视频，`post --out` 只复制已有成片。用户要求不出片时不渲染，也不主动打包。
 
 见[安装与迁移](installation.md)。示例里的 S 为实际载入的技能脚本目录。分享版用 `"$S/studio"`，Windows 用 `studio.cmd`。独立安装不要求终端能找到 Python。本机开发版也可用 `python3 "$S/studio.py"`。先看 `doctor` 中的不可用项，换机或修复后运行 `selftest`。
 
@@ -79,7 +79,7 @@ S="$HOME/.agents/skills/linze-cover-studio/scripts"
 - 真独立麦用 `solo_mic`，每人一个对象。混合人声用 `vocal_group`，只在单人明确、无叠声时设 `solo:true`。按需要对某个 edit 单列 `floor`、`ceiling` Hz。局部算法对八度跳、气声和饱和失真不可靠。测得中位变化不一定等于指定曲线顶点。
 - `bed.origin` 为 `residual`、`isolated` 或 `replacement`。后两者必须已经精对齐并填 `sync_checked:true`，`vocal_content` 填 `instrumental`、`harmony` 或用户意图明确的 `intentional_pad`。不确定的导唱不要标成垫音。若另有和声轨，顶层 `support` 填 `path`、`role`（harmony 或 intentional_pad）、`sync_checked:true` 和逐句 `ride`，不能在原伴奏中再留同一层。独立环境声可用顶层 `ambience`，确认确为环境轨才设 `isolated:true`。
 - 各轨可选 `gain_db`、`ride`（[秒,dB] 数组，首尾值向外保持）、`highpass_hz`、`eq`（[中心 Hz,Q,dB] 数组）、`dynamic_bands`（[低 Hz,高 Hz,阈值 dBFS,最大衰减 dB] 数组）。它们均按问题选，不默认给人声染色。顶层 `lufs` 默认 −14.5。双版同时留峰值余量，实际可更轻。必要时另做动态、空间和母带处理。
-- `mix` 输出 `mix.wav`、`polished.wav` 和校音审计。若选择 B，修改画面计划的 `master` 指向 B。试听必须给同一时间轴的同段各轨，干声方案自行准备同段现场原声。试听 HTML 含录音，不能外发。
+- `mix` 输出 `mix.wav`、`polished.wav` 和校音审计。两个版本分别做目标响度归一，再共同留峰值余量。不能直接拿两版的全局采样差当作校音覆盖范围。若选择 B，修改画面计划的 `master` 指向 B。试听必须给同一时间轴的同段各轨，干声方案自行准备同段现场原声。试听 HTML 含录音，不能外发。
 
 ```bash
 "$S/studio" mix "$工程/声音.json" --out "$工程/混音01"
@@ -109,6 +109,14 @@ S="$HOME/.agents/skills/linze-cover-studio/scripts"
 ```json
 {"sections":[{"range":[12.2,12.95],"fade":0.08,"dynamic_bands":[[3600,4500,-30,1.2]],"why":"这一处元音有尖鸣，试听时与乐器单独比较"}]}
 ```
+
+**先核对选的地方有没有变化。** 工作室维护未指定回归原片时使用虚构 JSON。明确授权实测时用本次实际处理记录。作品听审时用对应版本 `mix` 的 `audit.json`，只有最终采用的记录才代表该版。示例将分轨第 10 到 40 秒当作一个连续版本，核对其中两段时间。
+
+```bash
+"$S/studio" review-plan "$工程/混音01/audit.json" --take 10 40 --window 2 5 --window 18 24
+```
+
+审计本身已经对应成片时省略 `--take`。该命令仅读 JSON。`--window` 和输出 `range_s` 均以本次选段开头为零。向上、向下实测中位移动最大和持续最久的完整区间会在 `check` 标记，`missed_priority_s` 提示预选试听是否遗漏。`mapped_edit_s` 为时间交集，多声部重合只算一次。`suggested_range_s` 仅提供复听起点，需回到真实字头与收音，不自动生成试听。它不检查录音本身，不把范围占比当成修音质量。非连续剪辑按每段映射分开核对。
 
 **同一句盲听与改动验收。** `compare` 支持两至五路，A–E 或点击可原位切换。切换中的小渐变只服务试听，导出歌曲不受影响。双轨默认上一版与候选，三轨默认原声、只混音和加修音，四轨默认原声、只混音、上版修音和本轮细修。五轨必须明确逐条传入实际标签。版本身份不同就传对应数量的 `--labels`，不能把预录垫音标成原唱，也不能把两套 EQ 的差别说成纯音高校正。示意如下。
 

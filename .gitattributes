@@ -3,3 +3,8 @@
 *.onnx binary
 *.ttf binary
 skills/linze-cover-studio/assets/OFL.txt -text whitespace=-blank-at-eol
+skills/linze-cover-studio/assets/vendor/** -text -diff
+skills/linze-cover-studio/assets/vendor/manifest.json text eol=lf diff
+skills/linze-cover-studio/assets/beauty/** -text -diff
+*.whl binary
+*.tar.gz binary

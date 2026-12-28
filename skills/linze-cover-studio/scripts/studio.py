@@ -50,7 +50,10 @@ def dump(x):
 
 def call(cmd, data=None):
     p = subprocess.run([str(v) for v in cmd], input=data, capture_output=True, check=False)
-    need(not p.returncode, p.stderr.decode(errors="replace")[-1100:] or f"进程退出 {p.returncode}")
+    need(
+        not p.returncode,
+        p.stderr.decode(errors="replace")[-1100:] or f"进程退出 {p.returncode}",
+    )
     return p.stdout
 
 
@@ -74,7 +77,10 @@ def seconds(arg):
 
 def window(args, duration):
     lo, hi = map(seconds, args) if args else (0.0, duration)
-    need(0 <= lo < hi <= duration + 0.002, f"时间越界 {lo:g}–{hi:g}，片长 {duration:g} 秒")
+    need(
+        0 <= lo < hi <= duration + 0.002,
+        f"时间越界 {lo:g}–{hi:g}，片长 {duration:g} 秒",
+    )
     return lo, min(hi, duration)
 
 
@@ -117,13 +123,17 @@ def probe(src):
     if videos:
         v = videos[0]
         rotation = next(
-            (int(d["rotation"]) for d in v.get("side_data_list", []) if "rotation" in d), 0
+            (int(d["rotation"]) for d in v.get("side_data_list", []) if "rotation" in d),
+            0,
         )
         w, h = v["width"], v["height"]
         if rotation % 180:
             w, h = h, w
         result.update(
-            video=v, upright=[w, h], rotation=rotation, max_crop_width=round(min(w, h * 9 / 16), 1)
+            video=v,
+            upright=[w, h],
+            rotation=rotation,
+            max_crop_width=round(min(w, h * 9 / 16), 1),
         )
         if v.get("color_transfer") in ("smpte2084", "arib-std-b67"):
             result["flags"].append("HDR 先作实际色彩管理")
@@ -185,7 +195,10 @@ REVIEW = rt.vpython("review")
 
 
 def extra(payload):
-    need(REVIEW.is_file(), "缺少可选复核环境，先用内置诊断和人工核对。见 references/tools.md")
+    need(
+        REVIEW.is_file(),
+        "缺少可选复核环境，先用内置诊断和人工核对。见 references/tools.md",
+    )
     env = dict(os.environ, PYTHONUTF8="1", PYTHONNOUSERSITE="1")
     env.setdefault("NUMBA_CACHE_DIR", str(RUNTIME / "review/cache/numba"))
     env.setdefault("MPLCONFIGDIR", str(RUNTIME / "review/cache/mpl"))
@@ -202,11 +215,17 @@ def extra(payload):
     if not proc.stdout:
         raise ValueError("可选复核未完成 " + proc.stderr[-350:])
     parsed = json.loads(proc.stdout)
-    need(proc.returncode == 0 and "result" in parsed, parsed.get("error", "可选复核不可用"))
+    need(
+        proc.returncode == 0 and "result" in parsed,
+        parsed.get("error", "可选复核不可用"),
+    )
     return parsed["result"]
 
 
 def doctor():
+    import picture_setup
+    import voicekit
+
     versions = {}
     for n in ("ffmpeg", "ffprobe"):
         try:
@@ -215,7 +234,15 @@ def doctor():
             versions[n] = None
     mods = {
         n: importlib.util.find_spec(n) is not None
-        for n in ["numpy", "scipy", "pyloudnorm", "parselmouth", "soundfile", "cv2", "PIL"]
+        for n in [
+            "numpy",
+            "scipy",
+            "pyloudnorm",
+            "parselmouth",
+            "soundfile",
+            "cv2",
+            "PIL",
+        ]
     }
     dep = rt.vpython("separation")
     cached = rt.verified(MODEL / rt.VOICE, rt.VOICE)
@@ -272,7 +299,14 @@ def doctor():
     detector = rt.verified(rt.asset(rt.DETECTOR), rt.DETECTOR)
     face = rt.verified(FACE_TASK, rt.LANDMARKER)
     core = bool(all(versions.values()) and all(mods.values()) and not missing)
+    import bundled
+
+    try:
+        vendor_files = sorted(bundled.inventory())
+    except (ValueError, OSError):
+        vendor_files = []
     checks = {
+        "一键试剪组件": bool(vendor_files),
         "媒体与混音": core,
         "人声分离": ok and cached,
         "元音复核": "librosa" in packages,
@@ -283,6 +317,9 @@ def doctor():
     }
     return {
         "release": rt.RELEASE,
+        "recording_quality": "studio",
+        "vocal_tools": voicekit.status(),
+        "picture_tools": picture_setup.status(),
         "setup": "personal" if rt.OWNER else "portable",
         "readiness": checks,
         "unavailable": [k for k, v in checks.items() if not v],
@@ -292,6 +329,7 @@ def doctor():
         "vision": rt.has_vision(),
         "missing_ffmpeg_features": missing,
         "review_packages": packages,
+        "bundled_files": vendor_files,
         "core_ready": core,
         "python": sys.executable,
         "tools": versions,
@@ -312,10 +350,26 @@ def cli():
         return cmds.add_parser(key, help=doc, description=doc)
 
     cmd("doctor", "只读检查本机工具及分轨条件")
+    q = cmd("compare-runs", "复核两次 onecut 的输入、时间轴、参数和音画数据")
+    q.add_argument("left")
+    q.add_argument("right")
 
     q = cmd("selftest", "以校准信号实测本机能力，不读用户作品、不生成成片")
     q.add_argument("--install-progress", action="store_true", help=argparse.SUPPRESS)
+    q.add_argument("--require-studio", action="store_true", help="要求声音与画面增强组件全部就绪")
     q.add_argument("--core-only", action="store_true", help="只验证基础工具")
+
+    q = cmd("review-plan", "只读 audit.json，检查选段和试听窗口是否包含实际记录的校音位置")
+    q.add_argument("audit")
+    q.add_argument("--take", nargs=2, type=seconds, metavar=("START", "END"), help="分轨内选段起止")
+    q.add_argument(
+        "--window",
+        nargs=2,
+        type=seconds,
+        action="append",
+        metavar=("START", "END"),
+        help="相对本选段的试听起止，可重复",
+    )
 
     def source(q, audio=True):
         q.add_argument("source")
@@ -333,10 +387,94 @@ def cli():
     def out(q):
         q.add_argument("--out", required=True, help="新的独立输出目录")
 
+    def repertoire(q):
+        q.add_argument("--library", help="已授权的本地曲库目录")
+        q.add_argument("--index", help="可选的 go-music-dl 本地索引 SQLite 快照")
+        q.add_argument("--song")
+        q.add_argument("--artist", default="")
+        q.add_argument("--version", default="")
+
+    q = cmd("screening", "将同一时轴的旧版与新版做成本地可切换的双画面对照")
+    q.add_argument("previous")
+    q.add_argument("current")
+    q.add_argument("--mark", action="append", nargs=2, metavar=("SECOND", "LABEL"))
+    out(q)
+    q = cmd("onecut", "从本地原片一键生成连续竖屏试片、双封面与验收记录")
+    source(q, audio=False)
+    repertoire(q)
+    out(q)
+    q.add_argument("--brief", help="已听审的原片时码和参数 JSON，可省略")
+    q.add_argument("--cache", help="同版 onecut 的 work/stems，核对原片与采样后复用")
+    q.add_argument("--reference", help="只作分析的本地参考文件")
+    q.add_argument("--ref-range", nargs=2, type=seconds, metavar=("START", "END"))
+
+    q.add_argument(
+        "--quality",
+        choices=["live", "natural", "studio"],
+        help="默认 studio 录音棚精修。live 只统一响度和渐变，natural 保留原自然精修链路",
+    )
+    q.add_argument(
+        "--portrait",
+        choices=["auto", "gpupixel", "local", "off"],
+        help="默认按可信度分区修饰。off 保留运镜，不修饰脸部",
+    )
+    q.add_argument("--lock-audio", help="仅改画面，复制已审同段 H.264/AAC 成片音轨。需锁定原片区间")
+    q.add_argument("--pitch-engine", choices=["auto", "linked", "signalsmith", "opentune"])
+    q.add_argument(
+        "--verify-host",
+        action="store_true",
+        help="有校音点时复验 OpenTune 撤销、恢复和重开",
+    )
+    q.add_argument(
+        "--audio-only",
+        action="store_true",
+        help="同一原片区间只出无损母带与复核记录，不改变画面",
+    )
+
+    q = cmd("listen-studio", "把录音棚工程三个同轴档位做成本地对听页")
+    q.add_argument("work", help="onecut 输出的 work 目录")
+    q.add_argument("--song", help="显示歌名，旧工程需要时补充")
+    q.add_argument("--previous-work", help="只用相同取段和相机原声的原自然版作为 B")
+    q.add_argument(
+        "--mark",
+        action="append",
+        nargs=3,
+        metavar=("FROM", "TO", "LABEL"),
+        help="四组，成片秒数",
+    )
+    out(q)
+
+    q = cmd("open-project", "新开 OpenTune 并另存可编辑的工作副本，保留原始工程")
+    q.add_argument("project", help="上次生成的单轨人声 .otproj 工程")
+    out(q)
+
+    q = cmd("opentune", "独立分离人声进入本地 OpenTune，按已听审元音导出局部修音")
+    q.add_argument("source", help="已确认的独唱分轨 WAV / FLAC / AIFF")
+    q.add_argument("--edits", help="控制点数组，时间相对本段人声起点，省略只建工程")
+    q.add_argument("--verify", action="store_true", help="撤销、恢复、重开与二次渲染核对")
+    out(q)
+
+    q = cmd("find-song", "按歌名、歌手和版本只读搜索本地曲库")
+    repertoire(q)
+    q = cmd("reference", "对照用户提供的原版，逐帧分析能量，分段核对两次演唱的时码")
+    source(q, audio=False)
+    repertoire(q)
+    q.add_argument("--reference", help="本地音频或含音轨的视频")
+    q.add_argument("--ref-range", nargs=2, type=seconds, metavar=("START", "END"))
+    q.add_argument(
+        "--isolate",
+        action="store_true",
+        help="另用两路人声交叉核验，需 --out 保存私人工程",
+    )
+    q.add_argument("--context", nargs=2, type=seconds, help="允许辅助辨认重复段的整首原片范围")
+    q.add_argument("--out", help="另存私人帧表和摘要")
     q = cmd("inspect", "只读探测。加 --measure 检查电平、相位和分段动态")
     source(q)
     q.add_argument("--measure", action="store_true")
-    q = cmd("bus-check", "只读核对限幅前预混与指定分轨；可查伴奏自带垫音与已对齐参考的相关性")
+    q = cmd(
+        "bus-check",
+        "只读核对限幅前预混与指定分轨；可查伴奏自带垫音与已对齐参考的相关性",
+    )
     q.add_argument("mix")
     for name in ["lead", "music", "room", "pad", "reference"]:
         q.add_argument("--" + name, required=name in ("lead", "music"))
@@ -363,11 +501,15 @@ def cli():
     q.add_argument("path")
     q.add_argument("--duration", type=seconds)
     q.add_argument("--quote", dest="quotes", action="append", default=[])
-    q = cmd("post", "只读查看双平台文案风险与实唱引句。仅显式指定 --out 时复制既有文件到本地发帖包")
+    q = cmd(
+        "post",
+        "只读查看双平台文案风险与实唱引句。仅显式指定 --out 时复制既有文件到本地发帖包",
+    )
     q.add_argument("recipe")
     q.add_argument("--verify", action="store_true", help="只读核对两平台已定视频和封面")
     q.add_argument(
-        "--lock", help="已听看核对的本地 --verify JSON，绑定视频/封面/字幕，改文案不会改变素材指纹"
+        "--lock",
+        help="已听看核对的本地 --verify JSON，绑定视频/封面/字幕，改文案不会改变素材指纹",
     )
     q.add_argument("--out", help="新的本地发帖包目录，须和 --lock 一起用")
     q = cmd("mix", "按已听审的逐段参数制作等长的混音与自然修音 WAV")
@@ -377,7 +519,12 @@ def cli():
     q.add_argument("previous")
     q.add_argument("current")
     q.add_argument(
-        "--allow", nargs=2, action="append", default=[], metavar=("START", "END"), type=seconds
+        "--allow",
+        nargs=2,
+        action="append",
+        default=[],
+        metavar=("START", "END"),
+        type=seconds,
     )
     q.add_argument("--margin", type=float, default=0.0)
     q.add_argument("--epsilon", type=float, default=1e-6)
@@ -402,7 +549,9 @@ def cli():
     q.add_argument("--step", type=float, default=0.85)
     q.add_argument("--box", nargs=4, type=float)
     q.add_argument(
-        "--details", action="store_true", help="对候选帧增加 MediaPipe 眨眼、开口与遮挡复核提示"
+        "--details",
+        action="store_true",
+        help="对候选帧增加 MediaPipe 眨眼、开口与遮挡复核提示",
     )
     q.add_argument("--limit", type=int, default=16, help="单个时段保留的技术候选上限")
     q.add_argument(
@@ -427,12 +576,56 @@ def cli():
     q.add_argument("recipe")
     out(q)
     a = p.parse_args()
+    if a.action == "screening":
+        from screening import screening
+
+        return screening(a)
+    if a.action == "listen-studio":
+        from listen_studio import make
+
+        return make(a)
+    if a.action == "open-project":
+        from opentune import open_copy
+
+        return open_copy(a)
+    if a.action == "opentune":
+        from mastering import standalone
+
+        return standalone(a)
+    if a.action == "onecut":
+        from onecut import build
+
+        return build(a)
+    if a.action == "find-song":
+        from reference import lookup
+
+        need(a.library and a.song, "需指定 --library 与 --song")
+        return lookup(a.library, a.song, a.artist, a.version, a.index)
+    if a.action == "reference":
+        from reference import analyze
+
+        need(not a.isolate or a.out, "分离需指定新的私人目录 --out")
+        return analyze(a)
+    if a.action == "review-plan":
+        from review_plan import review_plan
+
+        return review_plan(a)
+    if a.action == "compare-runs":
+        from run_check import compare
+
+        return compare(a.left, a.right)
     if a.action == "doctor":
         return doctor()
     if a.action == "selftest":
         from selftest import validate
 
-        return validate(a.core_only)
+        need(not (a.core_only and a.require_studio), "不能同时只验基础工具并要求增强组件")
+        report = validate(a.core_only)
+        need(
+            not a.require_studio or report["studio_extensions"],
+            "增强组件未配齐，请查看 doctor 后通过 --studio 重试",
+        )
+        return report
     if a.action == "peek":
         need(not sys.stdout.isatty(), "请将二进制输出交给可见或可听的本地工具管道")
         if a.frame is not None:
@@ -561,7 +754,16 @@ def cli():
 if __name__ == "__main__":
     py = rt.vpython("core")
     if py.is_file() and Path(sys.prefix).resolve() != py.parents[1].resolve():
-        args = [str(py), "-E", "-s", "-X", "utf8", "-B", str(BASE / "studio.py"), *sys.argv[1:]]
+        args = [
+            str(py),
+            "-E",
+            "-s",
+            "-X",
+            "utf8",
+            "-B",
+            str(BASE / "studio.py"),
+            *sys.argv[1:],
+        ]
         if os.name == "nt":
             sys.exit(subprocess.call(args))
         os.execv(str(py), args)

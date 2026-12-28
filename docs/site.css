@@ -67,7 +67,7 @@ h3{font-size:23px;line-height:1.45;letter-spacing:-.025em}
 .find input::-webkit-search-cancel-button{appearance:auto}
 .tabs{gap:8px;flex-wrap:wrap}
 #groups{margin:28px 0 25px}
-.tabs button{font-size:15px;font-weight:550;padding:9px 21px;border-radius:24px;border:1px solid var(--gray)}
+.tabs button{transition:transform .2s;font-size:15px;font-weight:550;padding:9px 21px;border-radius:24px;border:1px solid var(--gray)}
 .tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--inv)}
 .workspace{display:grid;grid-template-columns:34fr 66fr;gap:24px;align-items:start}
 #list{display:grid;gap:7px;max-height:464px;overflow-y:auto;scrollbar-width:thin;padding:3px}

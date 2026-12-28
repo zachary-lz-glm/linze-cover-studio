@@ -18,8 +18,8 @@ import build_release as release
 class Distribution(unittest.TestCase):
     def test_exact_manifest(self):
         members = release.contents()
-        self.assertEqual(len(members), 47)
-        self.assertEqual(len(json.loads(members["files.json"])), 39)
+        self.assertEqual(len(members), 103)
+        self.assertEqual(len(json.loads(members["files.json"])), 93)
         for path in members:
             self.assertNotIn("..", Path(path).parts)
             self.assertNotIn(
@@ -27,19 +27,42 @@ class Distribution(unittest.TestCase):
                 {".wav", ".mp3", ".mp4", ".m4a", ".mov", ".th", ".task", ".pem", ".env"},
             )
 
+    def test_upstream_pins_and_no_artist_caches(self):
+        files = release.contents()
+        root = "linze-cover-studio/"
+        s = root + "scripts/"
+        for name in ("owner.json", "owner-pack.json", "personal.md", "linze-gpu"):
+            self.assertFalse(any(Path(p).name == name for p in files))
+        self.assertFalse(
+            any(p.endswith((".pkg", ".otproj", ".zip", ".dmg", ".a", ".dylib")) for p in files)
+        )
+        voice = files[s + "locks/vocal-assets.json"]
+        self.assertEqual(len(json.loads(voice)), 46)
+        self.assertIn(hashlib.sha256(voice).hexdigest(), files[s + "voicekit.py"].decode())
+        for group, n in (("mac-build", 12), ("vocal-mac", 43)):
+            pins = json.loads(files[s + "locks/" + group + ".json"])
+            self.assertEqual(len(pins), n)
+            for url, digest in pins.values():
+                self.assertTrue(url.startswith("https://"))
+                self.assertRegex(digest, "^[0-9a-f]{64}$")
+        self.assertIn("--studio", (ROOT / "install.sh").read_text())
+        for runner in ["Start-Mac.command", "完整安装-Mac.command", "install.py"]:
+            self.assertIn("--studio", files[runner].decode())
+        self.assertIn("--require-studio", files["install.py"].decode())
+
     def test_scenario_sources(self):
         from prompts import catalog
 
         records = catalog(release.SKILL)
-        self.assertEqual(len(records), 20)
-        self.assertEqual(len({row["group"] for row in records}), 5)
-        self.assertEqual(len({row["text"] for row in records}), 20)
+        self.assertEqual(len(records), 26)
+        self.assertEqual(len({row["group"] for row in records}), 6)
+        self.assertEqual(len({row["text"] for row in records}), 26)
         for entry in records:
             self.assertTrue(all(v.strip() for v in entry.values()))
         primary = "$linze-cover-studio " + records[0]["text"]
         self.assertIn(primary, (ROOT / "README.md").read_text(encoding="utf-8"))
         self.assertEqual(
-            release.refresh(release.SKILL, release.KITS / "linze-prompts.html", verify=True), 20
+            release.refresh(release.SKILL, release.KITS / "linze-prompts.html", verify=True), 26
         )
 
     def test_rebuild(self):
@@ -51,6 +74,8 @@ class Distribution(unittest.TestCase):
             with zipfile.ZipFile(target) as archive:
                 for key in (
                     "Start-Mac.command",
+                    "完整安装-Mac.command",
+                    "一键剪片.command",
                     "start-linux.sh",
                     "linze-cover-studio/scripts/studio",
                 ):

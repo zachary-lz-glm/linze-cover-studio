@@ -1,0 +1,63 @@
+{
+  "PPHumanSeg-LICENSE.txt": {
+    "license": "Apache-2.0",
+    "sha256": "d9cf3b547fa4232fb9285f2db52e909f10f00781aaf64a6d0bb90c55149f1363",
+    "size": 11437,
+    "url": "https://raw.githubusercontent.com/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/human_segmentation_pphumanseg/LICENSE"
+  },
+  "click-8.5.1-py3-none-any.whl": {
+    "license": "BSD-3-Clause",
+    "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+    "size": 126163,
+    "url": "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl"
+  },
+  "colorama-0.4.6-py2.py3-none-any.whl": {
+    "license": "BSD-3-Clause",
+    "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+    "size": 25335,
+    "url": "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl"
+  },
+  "go-music-dl-4c9828b583ccb2403e7e487e3462363b3ceb603a.tar.gz": {
+    "license": "AGPL-3.0",
+    "sha256": "0cf05309033456e50a0d30696fcb4c26e1e94522555b366e871c40bd420f61b3",
+    "size": 4513203,
+    "url": "https://codeload.github.com/guohuiyuan/go-music-dl/tar.gz/4c9828b583ccb2403e7e487e3462363b3ceb603a",
+    "usage": "local_music_index format only, never executed"
+  },
+  "human_segmentation_pphumanseg_2023mar.onnx": {
+    "license": "Apache-2.0",
+    "sha256": "552d8a984054e59b5d773d24b9b12022b22046ceb2bbc4c9aaeaceb36a9ddf24",
+    "size": 6163938,
+    "url": "https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/human_segmentation_pphumanseg/human_segmentation_pphumanseg_2023mar.onnx"
+  },
+  "nara_wpe-0.0.11-py3-none-any.whl": {
+    "license": "MIT",
+    "sha256": "ce5f51478da5fa87925c85b8f5fecc784d2b4775488ada64e7b36099d3438711",
+    "size": 34633,
+    "url": "https://files.pythonhosted.org/packages/4a/d0/ae3750a1cd1c283f69b05ca819659dc8be4c44ae340998229aeb0f2f246a/nara_wpe-0.0.11-py3-none-any.whl"
+  },
+  "platformdirs-4.16.0-py3-none-any.whl": {
+    "license": "MIT",
+    "sha256": "b1e850499b77dd0c1d949a34c72f54efa964c59e66eb94bcc9ea05ceeb33dc18",
+    "size": 95660,
+    "url": "https://files.pythonhosted.org/packages/f3/6a/0fa5bfa0587d7d9285b6d07bfbd1b27bd73cfd934119bd58998e77550c4d/platformdirs-4.16.0-py3-none-any.whl"
+  },
+  "scenedetect-0.7.4-py3-none-any.whl": {
+    "license": "BSD-3-Clause",
+    "sha256": "c3e8dc4ec2d5e85f3431469cc3a2f389ae24f098c19bd3e345336a8c1b56f6ad",
+    "size": 163878,
+    "url": "https://files.pythonhosted.org/packages/d3/65/53da82475d37e93224b161054d71260b7e91514cffe21b65b5a9e16400e2/scenedetect-0.7.4-py3-none-any.whl"
+  },
+  "tinytag-2.3.4-py3-none-any.whl": {
+    "license": "MIT",
+    "sha256": "6add1a1966c7fdc9b787d6aa5df975d7e9c26802a2afda57e12e3ae2f2ed224f",
+    "size": 33476,
+    "url": "https://files.pythonhosted.org/packages/1d/6d/00a93651897fb2a5ca093fa6acff5d10412db5419b513a454485e4dd62f1/tinytag-2.3.4-py3-none-any.whl"
+  },
+  "tqdm-4.70.2-py3-none-any.whl": {
+    "license": "MPL-2.0 AND MIT",
+    "sha256": "5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e",
+    "size": 80326,
+    "url": "https://files.pythonhosted.org/packages/62/3b/1be88874b4a3ba59026e1eb28bf3a1e9b56641162e86cbfd38baeb3282d9/tqdm-4.70.2-py3-none-any.whl"
+  }
+}

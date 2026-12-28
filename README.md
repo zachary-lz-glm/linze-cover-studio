@@ -2,12 +2,12 @@
 
 [**打开官网**](https://zachary-lz-glm.github.io/linze-cover-studio/)　·　[**在线挑提示词**](https://zachary-lz-glm.github.io/linze-cover-studio/#prompts)　·　[**一键安装**](https://zachary-lz-glm.github.io/linze-cover-studio/#install)　·　[下载 ZIP](https://github.com/zachary-lz-glm/linze-cover-studio/releases/latest/download/linze-cover-studio.zip)　·　[English](docs/english.md)
 
-用 Codex 做路演和街唱翻唱。整条交给工作室，也可以只处理你在意的一句歌、一个镜头或一张封面。
+把路演或街唱拍成的横片剪成一条连续的竖屏现场。**4.4 默认录音棚级精修**，分开处理演唱和底声，镜头跟着表情、话筒和手势走。想保留上一版声音，也可以只改画面。
 
 ## 附上原片，说这一句
 
 ```text
-$linze-cover-studio 帮我把这段路演制作成高质量翻唱短视频，保留我的唱法和真实五官，从修音、混音到运镜、封面和发布文案全部完成。
+$linze-cover-studio 把这段路演做成录音棚级精修的翻唱短视频。保留我本人的音色、唱法、真实五官和现场感，完成修音、混音、运镜、封面和发布文案。
 ```
 
 只有手机原片就能开始。有当晚的伴奏、单独录的人声或实唱字幕，可以一起给。默认交一条连续的 **9:16 竖屏主片**、封面、小红书和抖音各一份文案，发布由你决定。
@@ -54,26 +54,31 @@ $linze-cover-studio 只帮我写这条翻唱的帖子。小红书标题和封面
 
 </details>
 
-## 第一次安装
+## 安装 4.4
 
-**有 Codex，不想敲命令**　把下面这句话发给能操作本机的 Codex。
+**交给 Codex**　复制这段请求。安装过程不需要演唱素材或 GitHub 密钥。
 
 ```text
-请从 https://github.com/zachary-lz-glm/linze-cover-studio 安装林泽翻唱工作室。
-请先检查系统、脚本和安装包，再装好完整工具并自检。保留旧版，先不处理作品。
+请从 https://github.com/zachary-lz-glm/linze-cover-studio 安装林泽翻唱工作室 4.4.0。核对系统、脚本和发行包摘要。兼容的 Apple 芯片 Mac 用 --studio 并执行 selftest --require-studio。保留已有版本和项目，先不处理作品。其他系统先说明限制。
 ```
 
-**Apple 芯片 Mac · macOS 15 起**　也可在终端运行这一行。先看[安装脚本](install.sh)和[所需组件](skills/THIRD-PARTY.md)。
+**Apple 芯片 Mac 完整安装**　需要 macOS 15 或更新版本、Xcode 命令行工具、网络和约 12 GB 可用空间。首次会从各项目上游校验并安装组件，在本机编译。先读[安装脚本](install.sh)与[第三方声明](skills/THIRD-PARTY.md)。
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/zachary-lz-glm/linze-cover-studio/v4.1.0/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/zachary-lz-glm/linze-cover-studio/v4.4.0/install.sh | bash -s -- --studio
 ```
 
-**手动安装**　[下载 ZIP](https://github.com/zachary-lz-glm/linze-cover-studio/releases/latest/download/linze-cover-studio.zip) → 完整解压 → 在 Mac 上打开 `Start-Mac.command`。Windows x64 用 `Start-Windows.cmd`，Linux x86_64 用 `bash start-linux.sh`。后两端是实验支持，[查看要求和限制](docs/install.md)。
+也可以[下载 4.4.0 ZIP](https://github.com/zachary-lz-glm/linze-cover-studio/releases/download/v4.4.0/linze-cover-studio.zip)，完整解压，打开 `完整安装-Mac.command`。已安装未修改的 4.0 至 4.3 标准版，按[备份升级说明](docs/install.md)操作。安装完成后新开 Codex 会话。只需提示词可直接[在线选一句](https://zachary-lz-glm.github.io/linze-cover-studio/#prompts)。
 
-首次在 Mac 上还要下载约 480 MB，建议预留 5 GB，作品另计。安装器会配置独立的 Python 环境并运行自检。安装成功后新开 Codex 会话，附上原片，用本页第一句开始。
+| 安装方式 | 得到什么 |
+|---|---|
+| 完整安装 | 标准功能加上 OpenTune 1.8.4、本地声音修复、FCPE、TorchCREPE、Signalsmith、GPUPixel 1.3.1 和姿态跟踪。仅验证过 Apple 芯片 Mac |
+| 标准安装 | Mac 运行 `Start-Mac.command`。预留约 5 GB。分轨、混音、局部校音、自动运镜、分区调光、本地柔肤、双封面。Windows x64 和 Linux x86_64 安装入口为实验支持，尚未实机验证 |
+| 只装 Skill | 可用制作指导、文案和提示词。处理媒体还需要对应运行环境 |
 
-**已装 4.0**　[查看备份升级方法](docs/install.md)。只想试提示词，直接下载上方选句页即可。
+**怎样一键试剪**　从解压目录打开 `一键剪片.command`，选一条单人、单曲原片。首次会建立独立工程，默认放在影片目录。自动选段不超过六分钟输入。需要逐句选音、歌词校订或确定对唱对象，把素材交给 Codex 并用上面的完整制作请求。
+
+**怎样复现**　固定同一份原片、同一段和相同参数。完整安装使用版本固定的工具，保留编辑点和镜头计划。工作室不会自动把未审的音吸附到音阶，机器、素材和听审决定都可能改变结果。[复测说明](docs/verify.md)给出从自检到 `compare-runs` 的命令。
 
 <details>
 <summary><strong>只装 Skill，用 npx skills</strong> · 适合先试文案、策划或已有媒体环境的人</summary>
@@ -88,7 +93,7 @@ npx -y skills@1.12.2 add zachary-lz-glm/linze-cover-studio --skill linze-cover-s
 
 ## 制作与复核
 
-[挑唱段](skills/linze-cover-studio/references/editorial.md) · [分轨与自然修音](skills/linze-cover-studio/references/sound.md) · [人像、跟拍与封面](skills/linze-cover-studio/references/picture.md) · [发帖与手机包](skills/linze-cover-studio/references/posting.md) · [练唱复盘](skills/linze-cover-studio/references/practice.md) · [命令与参数](skills/linze-cover-studio/references/tools.md)
+[挑唱段](skills/linze-cover-studio/references/editorial.md) · [录音棚级精修](skills/linze-cover-studio/references/studio.md) · [一键出片和锁音](skills/linze-cover-studio/references/onecut.md) · [人像、跟拍与封面](skills/linze-cover-studio/references/picture.md) · [发帖与手机包](skills/linze-cover-studio/references/posting.md) · [练唱复盘](skills/linze-cover-studio/references/practice.md) · [命令与参数](skills/linze-cover-studio/references/tools.md)
 
 媒体脚本在本机运行，不会自行投稿。Codex 自身可能需要联网，向模型提供的素材受所选客户端和账户设置影响。只处理你有权使用的材料。工具不能保证流量，公开反馈请勿附私人录音、人像、账号或令牌。
 

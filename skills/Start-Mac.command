@@ -26,8 +26,8 @@ offline=0
 for flag in "$@"; do
     case "$flag" in
     --offline) offline=1 ;;
-    --core-only|--no-register|--upgrade) ;;
-    *) echo "参数可用 --offline、--core-only、--no-register、--upgrade"; exit 2;;
+    --core-only|--no-register|--upgrade|--studio) ;;
+    *) echo "参数可用 --studio、--offline、--core-only、--no-register、--upgrade"; exit 2;;
     esac
 done
 cache="$ROOT/cache"

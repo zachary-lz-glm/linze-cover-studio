@@ -30,7 +30,10 @@ W, H = 1080, 1920
 
 def box(vals):
     x, y, u, v = map(float, vals)
-    need(0 <= x < u <= 1 and 0 <= y < v <= 1, "矩形按已转正画面的左、上、右、下填写 0 至 1")
+    need(
+        0 <= x < u <= 1 and 0 <= y < v <= 1,
+        "矩形按已转正画面的左、上、右、下填写 0 至 1",
+    )
     return x, y, u, v
 
 
@@ -190,7 +193,11 @@ def title(text, font, headline=False):
     d = ImageDraw.Draw(im)
     for i, s in enumerate(lines):
         d.text(
-            (448, 120 + (i - (len(lines) - 1) / 2) * (fs + 14)), s, fill=255, font=f, anchor="mm"
+            (448, 120 + (i - (len(lines) - 1) / 2) * (fs + 14)),
+            s,
+            fill=255,
+            font=f,
+            anchor="mm",
         )
     z = np.asarray(im).astype("float32") / 255.0
     shadow = (
@@ -258,7 +265,14 @@ def complexion_track(cfg, ts):
     for time, rect, confidence in rows:
         l, u, r, b = box(rect)
         observed.append(
-            [seconds(time), (l + r) / 2, (u + b) / 2, r - l, b - u, scalar(confidence, 0, 1)]
+            [
+                seconds(time),
+                (l + r) / 2,
+                (u + b) / 2,
+                r - l,
+                b - u,
+                scalar(confidence, 0, 1),
+            ]
         )
     data = np.array(observed)
     times = data[:, 0]
@@ -291,7 +305,10 @@ def complexion_track(cfg, ts):
         output[hit] = v
     # A known bad moment wins over confidence. Retain the original local pixels there.
     for entry in cfg.get("bypass", []):
-        need(isinstance(entry, list) and len(entry) == 2, "bypass 每行给出不修肤色的原片起止秒")
+        need(
+            isinstance(entry, list) and len(entry) == 2,
+            "bypass 每行给出不修肤色的原片起止秒",
+        )
         lo, hi = map(seconds, entry)
         need(
             lo < hi and lo <= ts[-1] and hi >= ts[0],
@@ -351,7 +368,7 @@ def complexion(rgb, row):
     return result
 
 
-def render(c, root, info, src, plan, times, positions, caps, dest, skin):
+def render(c, root, info, src, plan, times, positions, caps, dest, skin, observations=None):
     import cv2
 
     cv2.setNumThreads(3)
@@ -371,22 +388,75 @@ def render(c, root, info, src, plan, times, positions, caps, dest, skin):
     )
     need(c.get("master"), "渲染需要同段 48k WAV，plan 不需要")
     master = local(root / c["master"])
-    m = sf.info(master)
-    need(
-        m.samplerate == RATE
-        and m.channels == 2
-        and m.format in ("WAV", "WAVEX")
-        and abs(m.frames - plan["samples"]) <= 1,
-        "母带必须是同一选段的 48 kHz 双声道 WAV，采样数请看 plan",
-    )
+    locked = c.get("lock_audio", False)
+    need(isinstance(locked, bool), "lock_audio 需为布尔值")
+    if locked:
+        import locked_cut
+
+        plan["locked"] = locked_cut.verify(master, src, plan)
+    else:
+        m = sf.info(master)
+        need(
+            m.samplerate == RATE
+            and m.channels == 2
+            and m.format in ("WAV", "WAVEX")
+            and abs(m.frames - plan["samples"]) <= 1,
+            "母带必须是同一选段的 48 kHz 双声道 WAV，采样数请看 plan",
+        )
     font = str(root / c["font"]) if c.get("font") else None
-    marks = [(l, r, title(txt, font)) for l, r, txt in caps]
+    stage = None
+    if "stage" in c:
+        from stage import Stage, pose_for_frame, words, write_line
+
+        stage = Stage(c["stage"], list(map(seconds, c["take"])))
+        marks = [
+            (
+                l,
+                r,
+                words(
+                    txt,
+                    stage.cinematic,
+                    c.get("song_title", "")
+                    if i == 0 and l - times[0] < 0.6 and r - l >= 1.65
+                    else "",
+                ),
+            )
+            for i, (l, r, txt) in enumerate(caps)
+        ]
+    else:
+        marks = [(l, r, title(txt, font)) for l, r, txt in caps]
     opening = title(c["headline"], font, True) if c.get("headline") else None
     grade = palette(c.get("grade", {})) if c.get("grade") else None
+    portrait = None
+    if "portrait" in c:
+        from beauty import Portrait, portrait_settings
+
+        if portrait_settings(c["portrait"])[0] or "portrait_box" in c:
+            if observations is None:
+                import director
+                from portrait_scan import observe
+
+                area = c.get("portrait_box") or director.framing_area(
+                    src, info, plan["source_seconds"]
+                )
+                track, scan = director.scan(src, info, plan["source_seconds"], area)
+                need(
+                    not scan["cuts"]
+                    and scan["multiple"] <= 0.23 * scan["observations"]
+                    and scan["coverage"] > 0.4,
+                    "分镜或多人画面，请先单独选择主体和片段",
+                )
+                observations = observe(src, info, plan["source_seconds"], track)
+            faces, body, detector = observations
+            need(len(faces) == len(times), "人像定位与原片帧数不同，停止套用")
+            plan["guide"] = {"detector": detector, "body_samples": len(body)}
     save = newdir(dest)
     w, h = info["upright"]
     # Trim by frame number. A decimal seek can silently select the following frame.
     start, stop = plan["frame_range"]
+    convert = (
+        "scale=in_color_matrix=bt709:out_range=full," if video.get("color_space") == "bt709" else ""
+    )
     decode = [
         exe("ffmpeg"),
         "-v",
@@ -400,7 +470,7 @@ def render(c, root, info, src, plan, times, positions, caps, dest, skin):
         "-map",
         f"0:{video['index']}",
         "-vf",
-        f"trim=start_frame={start}:end_frame={stop},format=rgb24",
+        f"trim=start_frame={start}:end_frame={stop},{convert}format=rgb24",
         "-fps_mode",
         "passthrough",
         "-f",
@@ -451,12 +521,7 @@ def render(c, root, info, src, plan, times, positions, caps, dest, skin):
         "16",
         "-g",
         str(round(float(Fraction(plan["fps"])) * 2)),
-        "-c:a",
-        "aac",
-        "-b:a",
-        "320k",
-        "-ar",
-        "48000",
+        *(["-c:a", "copy"] if locked else ["-c:a", "aac", "-b:a", "320k", "-ar", "48000"]),
         "-movflags",
         "+faststart",
         str(save / "review.mp4"),
@@ -466,6 +531,8 @@ def render(c, root, info, src, plan, times, positions, caps, dest, skin):
         subprocess.Popen(encode, stdin=subprocess.PIPE) as wr,
     ):
         try:
+            if "guide" in plan:
+                portrait = Portrait(faces, float(Fraction(plan["fps"])), c["portrait"])
             for index, (t, pos) in enumerate(zip(times, positions, strict=True)):
                 buf = rd.stdout.read(w * h * 3)
                 need(len(buf) == w * h * 3, "原片解码长度与计划不符")
@@ -475,16 +542,55 @@ def render(c, root, info, src, plan, times, positions, caps, dest, skin):
                 rgb = reframe(frame, pos)
                 if grade is not None:
                     rgb = apply_grade(rgb, grade)
+                cut = index == 0 or any(times[index - 1] < u <= t for u in plan["cuts"])
+                if stage:
+                    pose = (
+                        pose_for_frame(observations[1], t, pos, [w, h])
+                        if observations is not None
+                        else None
+                    )
+                    rgb = stage.apply(rgb, t, cut, pose)
+                if portrait is not None:
+                    rgb = portrait.apply(rgb, index, pos, cut)
                 if opening is not None and t - times[0] < 2.8:
                     draw(rgb, opening, 275, min(1.0, (2.8 - t + times[0]) / 0.48))
                 for l, r, mark in marks:
                     if l <= t < r:
-                        draw(rgb, mark, 1350, min(1.0, (t - l + 0.024) / 0.08, (r - t) / 0.09))
+                        opacity = min(1.0, (t - l + 0.024) / 0.08, (r - t) / 0.09)
+                        if stage:
+                            drop = (
+                                round(11 * (1 - min(1, (t - l) / 0.22)) ** 3)
+                                if stage.cinematic
+                                else 0
+                            )
+                            write_line(rgb, mark, round(stage.caption_y * H) + drop, opacity)
+                        else:
+                            draw(rgb, mark, 1350, opacity)
+                if stage:
+                    rgb = stage.finish(rgb, t)
                 wr.stdin.write(memoryview(rgb))
         finally:
             rd.stdout.close()
             wr.stdin.close()
+            if portrait is not None:
+                portrait.close()
         need(rd.wait() == 0 and wr.wait() == 0, "渲染未完成，不可交付")
+    if stage:
+        plan["light"] = {
+            "look": stage.look,
+            "mask_fallback": stage.fallback,
+            "frames": stage.n,
+        }
+    if portrait is not None:
+        plan["portrait"] = portrait.report()
+        plan["alerts"].extend(plan["portrait"]["reasons"])
+        if not portrait.applied:
+            plan["alerts"].append("人像可信度或可用尺寸不足，未进行面部修饰")
+    if locked:
+        need(
+            locked_cut.fingerprint(save / "review.mp4") == plan["locked"]["aac"],
+            "锁音失败，AAC 数据已变化",
+        )
     plan["review"] = str(save / "review.mp4")
     (save / "plan.json").write_text(dump(plan))
     return plan
@@ -528,7 +634,8 @@ def shortlist(items, lo, hi, step, limit, size):
         if shoulder:
             l, r = sorted(shoulder)
             slope = round(
-                math.degrees(math.atan2((r[1] - l[1]) * height, (r[0] - l[0]) * width)), 1
+                math.degrees(math.atan2((r[1] - l[1]) * height, (r[0] - l[0]) * width)),
+                1,
             )
         picks.append(
             {
@@ -619,14 +726,27 @@ def portraits(a):
     }
 
 
-def camera(a):
+def camera(a, observations=None):
     if a.action == "portraits":
         return portraits(a)
     if a.action == "sheets":
         return sheets(a)
     path = local(a.recipe)
     c = load(path)
-    keys(c, "source song take shots protect captions master headline font grade complexion")
+    keys(
+        c,
+        "source song take shots protect captions master headline font grade complexion stage portrait portrait_box lock_audio song_title",
+    )
+    need(isinstance(c.get("song_title", ""), str), "歌名须是文字")
+    if "portrait" in c:
+        from beauty import portrait_settings
+
+        need("complexion" not in c, "请只选一种人像处理，避免重复磨皮")
+        portrait_settings(c["portrait"])
+    if "stage" in c:
+        from stage import settings
+
+        settings(c["stage"], list(map(seconds, c["take"])))
     if "grade" in c:
         palette(c["grade"])
     src = local(path.parent / c["source"])
@@ -642,4 +762,16 @@ def camera(a):
             plan["alerts"].append("未见连续且可靠的脸部观测，将保持原图")
     if a.action == "plan":
         return plan
-    return render(c, path.parent, info, src, plan, times, positions, caps, a.out, skin)
+    return render(
+        c,
+        path.parent,
+        info,
+        src,
+        plan,
+        times,
+        positions,
+        caps,
+        a.out,
+        skin,
+        observations,
+    )

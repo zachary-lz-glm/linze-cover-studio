@@ -1,12 +1,12 @@
 "use strict";
 const el=id=>document.getElementById(id);
 const repo="https://github.com/zachary-lz-glm/linze-cover-studio";
-const command="curl -fsSL https://raw.githubusercontent.com/zachary-lz-glm/linze-cover-studio/v4.1.0/install.sh | bash";
+const command="curl -fsSL https://raw.githubusercontent.com/zachary-lz-glm/linze-cover-studio/v4.4.0/install.sh | bash -s -- --studio";
 const choices=[
-  ["交给 Codex","复制给 Codex，请它安装","打开电脑上的 Codex，粘贴下方请求。它会先核对系统，再安装并自检。","请从 "+repo+" 安装林泽翻唱工作室。请先核对系统兼容性、脚本和发行包校验值，保留旧版，安装完整媒体工具并运行自检。先不处理任何作品。","复制安装请求"],
-  ["Mac 终端","一行命令，装好完整工具","适用于 Apple 芯片 Mac，macOS 15 起。确认安装来源后，把这行命令粘贴到终端并按回车。",command,"复制安装命令"],
+  ["交给 Codex","复制给 Codex，请它安装","打开电脑上的 Codex，粘贴下方请求。它会先核对系统，再安装并自检。","请从 "+repo+" 安装林泽翻唱工作室。请核对 4.4.0、安装脚本和发行包摘要。兼容的 Apple 芯片 Mac 用 --studio 完整安装并执行 selftest --require-studio，保留已有版本和项目。其他系统先说明限制。先不处理作品。","复制安装请求"],
+  ["Mac 终端","安装声音和画面增强组件","确认来源后粘贴到终端。会从上游取得 OpenTune、GPUPixel 和配套模型。安装中断可原样重试。",command,"复制安装命令"],
   ["只装 Skill","先试用提示词和文案","需要 Node.js。只复制技能、脚本和资源。修音和视频分析还需要运行完整安装命令。已有自定义版本请先备份。","npx -y skills@1.12.2 add zachary-lz-glm/linze-cover-studio --skill linze-cover-studio -a codex -g --copy -y","复制轻量命令"],
-  ["升级","从 4.0 备份升级","适用于 Apple 芯片 Mac 上未修改的 4.0 正式版。通过自检才会备份和切换，遇到自定义目录会停止。",command+" -s -- --upgrade","复制升级命令"]
+  ["升级","备份旧版，升级到 4.4","适用于 Apple 芯片 Mac 上未修改的 4.0 至 4.3 标准发行目录。通过自检才会备份和切换，遇到自定义目录会停止。",command+" --upgrade","复制升级命令"]
 ];
 function switchMode(i){
   const [,title,detail,cmd,label]=choices[i];
@@ -69,7 +69,7 @@ function select(i){
   choose(i);
   if(location.hash.startsWith("#scene-"))history.replaceState(null,"","#scene-"+(i+1));
 }
-const aliases=["一键制作 一条 全部 手机 竖屏","双人 合唱 搭档","一镜到底 整场 多首","独立麦 分轨 干音","选段 剪点 爆点","跑调 诊断 音准","练唱 唱功 练歌","音色 垫音 伴唱","校音 修音 跑调","均衡 eq 动态","盲听 ab 对比","和声","磨皮 美颜 调色 人脸","裁切 构图 镜头","选帧 截图 找封面","海报 排版 标题","文案 标题 话题","文案 改稿","复修 回退 返工","发布 打包"];
+const aliases=["一键制作 一条 全部 手机 竖屏","双人 合唱 搭档","一镜到底 整场 多首","独立麦 分轨 干音","选段 剪点 爆点","跑调 诊断 音准","练唱 唱功 练歌","音色 垫音 伴唱","校音 修音 跑调","均衡 eq 动态","盲听 ab 对比","和声","磨皮 美颜 调色 人脸","裁切 构图 镜头","选帧 截图 找封面","海报 排版 标题","文案 标题 话题","文案 改稿","复修 回退 返工","发布 打包","一键 自动剪片 试剪","本地原唱 对照 逐帧","gpupixel 美颜 补光 锁音 舞台","回归 实测 素材","opentune 音符 修音 工程","复现 compare-runs 一致性 设备 升级"];
 function list(initial){
   const filter=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   for(const btn of el("groups").children)btn.setAttribute("aria-pressed",!filter.length&&btn.textContent===group);

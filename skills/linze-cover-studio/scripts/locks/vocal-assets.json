@@ -1,0 +1,278 @@
+{
+  "crepe/torchcrepe-0.0.24-py3-none-any.whl": {
+    "bytes": 72326298,
+    "license": "MIT per PyPI metadata",
+    "sha256": "ec054c23c9d45328f213f93a0131570a3f0e5903e9382792bed95f17a8c36d5a",
+    "source": "https://files.pythonhosted.org/packages/9b/a9/799d00b9dc7a18bb0ff53fccc187b1d83c690e337d078345c17ec0a1a224/torchcrepe-0.0.24-py3-none-any.whl"
+  },
+  "fcpe/torchfcpe-0.0.4-py3-none-any.whl": {
+    "bytes": 40222012,
+    "license": "MIT per PyPI wheel metadata",
+    "sha256": "f042c463d850d76c6f4899a0b84f0b694bb560adf05f4de951097a756d17472d",
+    "source": "https://files.pythonhosted.org/packages/15/98/66da447498a2835b01cb3ae851e1333035a9fbf228e5c6f3e3c4351c06b6/torchfcpe-0.0.4-py3-none-any.whl"
+  },
+  "opentune/OpenTune-8b2f7497.zip": {
+    "bytes": 27045649,
+    "license": "AGPL-3.0-or-later. Bundled components have separate notices. Local owner package.",
+    "sha256": "9550a5d05d6da7134955a6c55e803b3e2fce767739fdc4573a8e3380b891be25",
+    "source": "https://codeload.github.com/YuFeng926/OpenTune/zip/8b2f7497b4f7cdeb6f56273d5af99314cdb3716b"
+  },
+  "renaissance/LICENSE": {
+    "bytes": 1066,
+    "license": "MIT",
+    "sha256": "137fc38400dcf00d75119c9a03029f8901fbf86f11bdc3153bcf44d61dc6c9d3",
+    "source": "https://github.com/smulelabs/smule-renaissance/blob/b80e3a69c347f1290e62dddcb8e069654825aa7b/LICENSE"
+  },
+  "renaissance/README.md": {
+    "bytes": 1352,
+    "license": "MIT",
+    "sha256": "a9ba3c0297aa20519b3e739a6d3c6d504406f6207242feabd7b1042f451bccdd",
+    "source": "https://github.com/smulelabs/smule-renaissance/blob/b80e3a69c347f1290e62dddcb8e069654825aa7b/README.md"
+  },
+  "renaissance/main.py": {
+    "bytes": 3401,
+    "license": "MIT",
+    "sha256": "5d2aad20a2212dbcaf1d49bbfa8e4465b1d7802a01a547f692bfeb255687b394",
+    "source": "https://github.com/smulelabs/smule-renaissance/blob/b80e3a69c347f1290e62dddcb8e069654825aa7b/main.py"
+  },
+  "renaissance/model.py": {
+    "bytes": 17034,
+    "license": "MIT",
+    "sha256": "fa7e05ddbbae180de96142fe70f7815ee0b322a2c03fdc0d73fc60e91884ffa2",
+    "source": "https://github.com/smulelabs/smule-renaissance/blob/b80e3a69c347f1290e62dddcb8e069654825aa7b/model.py"
+  },
+  "renaissance/requirements.txt": {
+    "bytes": 45,
+    "license": "MIT",
+    "sha256": "f0558928076b23b44cb26fe8477e2f45bc5f43ae845064d31e71327f5464bd36",
+    "source": "https://github.com/smulelabs/smule-renaissance/blob/b80e3a69c347f1290e62dddcb8e069654825aa7b/requirements.txt"
+  },
+  "renaissance/smule-renaissance-small.pt": {
+    "bytes": 42064415,
+    "license": "MIT (HF card)",
+    "sha256": "dd73b487ed058fdea66a25915f9f5a50b3d2dd97c03480f268a1d50a00fe2b06",
+    "source": "https://huggingface.co/smulelabs/Smule-Renaissance-Small/resolve/12024e3250ace99e566662a2963e6158d104e69c/smule-renaissance-small.pt"
+  },
+  "renaissance/spectral_ops.py": {
+    "bytes": 1096,
+    "license": "MIT",
+    "sha256": "6574e23b6ce4843597654efe19580bdb8fa2389abac800b69184edcab41d36d1",
+    "source": "https://github.com/smulelabs/smule-renaissance/blob/b80e3a69c347f1290e62dddcb8e069654825aa7b/spectral_ops.py"
+  },
+  "signalsmith-linear/CMakeLists.txt": {
+    "bytes": 5077,
+    "license": "MIT",
+    "sha256": "cad3daf9db34e75ae775ca590e64549c0790b7b5decb0666364d718bd4bc6d09",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/CMakeLists.txt"
+  },
+  "signalsmith-linear/LICENSE.txt": {
+    "bytes": 1074,
+    "license": "MIT",
+    "sha256": "072b5e9eb5b22880bdf6256324654cf3ce53dba828edb911921121e1be09d9c3",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/LICENSE.txt"
+  },
+  "signalsmith-linear/README.md": {
+    "bytes": 5155,
+    "license": "MIT",
+    "sha256": "4cdc3a2a10f6beb5b3c6ca63d27e0daadaba488fe6e13b73045e755ba190ed43",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/README.md"
+  },
+  "signalsmith-linear/SUPPORT.txt": {
+    "bytes": 315,
+    "license": "MIT",
+    "sha256": "1ba46209187e36d6b85f450aa73b7a4dc820e413f7c423249c3c186d7fb1f944",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/SUPPORT.txt"
+  },
+  "signalsmith-linear/approx.h": {
+    "bytes": 4956,
+    "license": "MIT",
+    "sha256": "bf6f703193253a241e7a80d44547bb73c383a9a1f1ebe1f7fefdcf3d234515bd",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/approx.h"
+  },
+  "signalsmith-linear/fft.h": {
+    "bytes": 45242,
+    "license": "MIT",
+    "sha256": "fb55f69ac14cdbac66b9c76053069ff63bc36d18af20d8c028b9acc0aad6516a",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/fft.h"
+  },
+  "signalsmith-linear/include/signalsmith-linear/approx.h": {
+    "bytes": 26,
+    "license": "MIT",
+    "sha256": "55c090c621657ee1fbe23a8c582811e103acf8ba10263c4a6d9b66a62809fa1a",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/include/signalsmith-linear/approx.h"
+  },
+  "signalsmith-linear/include/signalsmith-linear/fft.h": {
+    "bytes": 23,
+    "license": "MIT",
+    "sha256": "98e7e64093b6fc8ccbba31f710370d5548243bad35beb489e8282de4dc25d76d",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/include/signalsmith-linear/fft.h"
+  },
+  "signalsmith-linear/include/signalsmith-linear/linear.h": {
+    "bytes": 26,
+    "license": "MIT",
+    "sha256": "5c5d55810af0b7f8c8fe27ef1a36a87a4529f95cbebbb5e49f39845f6a2a0d5e",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/include/signalsmith-linear/linear.h"
+  },
+  "signalsmith-linear/include/signalsmith-linear/stft.h": {
+    "bytes": 24,
+    "license": "MIT",
+    "sha256": "a323656e5ed80b271262106ea782d6150ef2f1c8b2f3c5896552b90b2ad6c17e",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/include/signalsmith-linear/stft.h"
+  },
+  "signalsmith-linear/linear.h": {
+    "bytes": 36602,
+    "license": "MIT",
+    "sha256": "bf0d23a37efd4d89e5baf2b2969374748f23690697a5158774feb0d00cf9502b",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/linear.h"
+  },
+  "signalsmith-linear/platform/approx-cmsisdsp.h": {
+    "bytes": 872,
+    "license": "MIT",
+    "sha256": "ec2e21691147246ad3a1ae95804decdc6adba6197596b38aac4e2cc2de64feb4",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/platform/approx-cmsisdsp.h"
+  },
+  "signalsmith-linear/platform/basic-fill-warnings.h": {
+    "bytes": 1497,
+    "license": "MIT",
+    "sha256": "c2ebbedbbbcf4b13fa236404a249d418a07f6edfc5ef2effd08d8be1e594b02e",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/platform/basic-fill-warnings.h"
+  },
+  "signalsmith-linear/platform/fft-accelerate.h": {
+    "bytes": 12167,
+    "license": "MIT",
+    "sha256": "969751cc7f800bf83bd5511a9e9293172465d931f6f3a8adec4ddca15c859fa0",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/platform/fft-accelerate.h"
+  },
+  "signalsmith-linear/platform/fft-cmsisdsp.h": {
+    "bytes": 9952,
+    "license": "MIT",
+    "sha256": "def81ee9bdf261c39b44bef8d2e2e6873844f5d7b02373fe6b8b845685a02f54",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/platform/fft-cmsisdsp.h"
+  },
+  "signalsmith-linear/platform/fft-ipp.h": {
+    "bytes": 20340,
+    "license": "MIT",
+    "sha256": "e0c212f625b7990d520b45d22120d409d535989caf4c92e5fb874dc06adcaab7",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/platform/fft-ipp.h"
+  },
+  "signalsmith-linear/platform/fft-linear.h": {
+    "bytes": 7270,
+    "license": "MIT",
+    "sha256": "7c2ed61df7895af7b1a37f1073f833abdc971953277ece58128c9c7b4ca6cef2",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/platform/fft-linear.h"
+  },
+  "signalsmith-linear/platform/fft-pffft-double.h": {
+    "bytes": 7033,
+    "license": "MIT",
+    "sha256": "359cd0108c2e470b3641aea216747b18bd56a367615fbb185bbbe5d1ab23566b",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/platform/fft-pffft-double.h"
+  },
+  "signalsmith-linear/platform/fft-pffft.h": {
+    "bytes": 6839,
+    "license": "MIT",
+    "sha256": "28b83cc0d5b680b1f85915a5ea9ddd97308a106e8632a797d360b423e6bc62b2",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/platform/fft-pffft.h"
+  },
+  "signalsmith-linear/platform/linear-accelerate.h": {
+    "bytes": 24239,
+    "license": "MIT",
+    "sha256": "36fdc4a431847cdfdb23c80f7331b4e41a438a6274efcf1d112d5d7baa240283",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/platform/linear-accelerate.h"
+  },
+  "signalsmith-linear/platform/linear-cmsisdsp.h": {
+    "bytes": 31301,
+    "license": "MIT",
+    "sha256": "d21a8491444b2d00425c684a10eabc33c5504b3549d604fae1c34a409e6a2549",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/platform/linear-cmsisdsp.h"
+  },
+  "signalsmith-linear/platform/linear-xsimd.h": {
+    "bytes": 37097,
+    "license": "MIT",
+    "sha256": "bf99af5932b37960c49c68af32ff19dfc7ff648e44d76799259fbdbbbaef483e",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/platform/linear-xsimd.h"
+  },
+  "signalsmith-linear/stft.h": {
+    "bytes": 24361,
+    "license": "MIT",
+    "sha256": "20f3695bb8d162cf4b3f1aacdca477f0c8a301ffebd6fec53b437e9ce623462b",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/stft.h"
+  },
+  "signalsmith-linear/tests/others/signalsmith-fft.h": {
+    "bytes": 15561,
+    "license": "MIT",
+    "sha256": "17c8948062bbe66ff66df1b3886ba3ce1290df37acb06dc54cdac628ce79fa7d",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/tests/others/signalsmith-fft.h"
+  },
+  "signalsmith-linear/tests/stop-denormals.h": {
+    "bytes": 994,
+    "license": "MIT",
+    "sha256": "bb34bc5ae35072f782259b8446d6699ea6aef55a85fc31794be6c7775ebf5ac9",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/tests/stop-denormals.h"
+  },
+  "signalsmith-linear/tests/stopwatch.h": {
+    "bytes": 2772,
+    "license": "MIT",
+    "sha256": "5fc77c20b761c292fcc48ca3292d4fd58976607657dd5f15cf69925ab57d83a1",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/tests/stopwatch.h"
+  },
+  "signalsmith-linear/tests/test-ffts.h": {
+    "bytes": 40569,
+    "license": "MIT",
+    "sha256": "b75cead67d23b8245c52e9ca6a1e5bd09d57550d3058a98334792be49774ac2a",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/tests/test-ffts.h"
+  },
+  "signalsmith-linear/tests/test-linear.h": {
+    "bytes": 32878,
+    "license": "MIT",
+    "sha256": "4f8e33c3a2a41471985348418cd196af3e24adff3424ba9a20585e1591541053",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/tests/test-linear.h"
+  },
+  "signalsmith-linear/tests/test-runner.h": {
+    "bytes": 10637,
+    "license": "MIT",
+    "sha256": "9dd5be4287d4b29d06a0c26d0126158ca668a616baf50592980a08f688ae491e",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/tests/test-runner.h"
+  },
+  "signalsmith-linear/tests/test-stfts.h": {
+    "bytes": 12965,
+    "license": "MIT",
+    "sha256": "8c209084279356ec2edbc3ca4498757e4ffdf82b581bd6969db2a517cfb3601b",
+    "source": "https://github.com/Signalsmith-Audio/linear/blob/7bb1c8f36794d6980080ce817c91f8da8fe56a66/tests/test-stfts.h"
+  },
+  "stretch/CMakeLists.txt": {
+    "bytes": 533,
+    "license": "MIT",
+    "sha256": "e0e6659643e563b651d13f1ea664e1cb5db97fb3e459565491573c3da1d21035",
+    "source": "https://github.com/Signalsmith-Audio/signalsmith-stretch/blob/88061fd4eda56a2353c5d65c74aa3f4ccf76f9da/CMakeLists.txt"
+  },
+  "stretch/LICENSE.txt": {
+    "bytes": 1093,
+    "license": "MIT",
+    "sha256": "ee2ef82481ffb445ecdd4b3a4c1f82c0cddb2da8fe39d8e8dc384fffb3e7f06f",
+    "source": "https://github.com/Signalsmith-Audio/signalsmith-stretch/blob/88061fd4eda56a2353c5d65c74aa3f4ccf76f9da/LICENSE.txt"
+  },
+  "stretch/README.md": {
+    "bytes": 8205,
+    "license": "MIT",
+    "sha256": "d2c43d92312154a09660bffbb06b408f3b470662f89cb4123fa5268a4ced444c",
+    "source": "https://github.com/Signalsmith-Audio/signalsmith-stretch/blob/88061fd4eda56a2353c5d65c74aa3f4ccf76f9da/README.md"
+  },
+  "stretch/SUPPORT.txt": {
+    "bytes": 109,
+    "license": "MIT",
+    "sha256": "ad4fb2e7e80ad621f6da8ca451ac7b4fa88edff7cc89eaf1c82f519f11260548",
+    "source": "https://github.com/Signalsmith-Audio/signalsmith-stretch/blob/88061fd4eda56a2353c5d65c74aa3f4ccf76f9da/SUPPORT.txt"
+  },
+  "stretch/include/signalsmith-stretch/signalsmith-stretch.h": {
+    "bytes": 38,
+    "license": "MIT",
+    "sha256": "869facc1853189bec91fb54960da2f59333284963d6b52a242d55a399d305e4d",
+    "source": "https://github.com/Signalsmith-Audio/signalsmith-stretch/blob/88061fd4eda56a2353c5d65c74aa3f4ccf76f9da/include/signalsmith-stretch/signalsmith-stretch.h"
+  },
+  "stretch/signalsmith-stretch.h": {
+    "bytes": 35446,
+    "license": "MIT",
+    "sha256": "1188667959ac19dd40c0a6abbce694e44705615ec4f0e8db8af0f1cfb4c5dea7",
+    "source": "https://github.com/Signalsmith-Audio/signalsmith-stretch/blob/88061fd4eda56a2353c5d65c74aa3f4ccf76f9da/signalsmith-stretch.h"
+  }
+}
