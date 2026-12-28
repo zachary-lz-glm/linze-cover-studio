@@ -54,5 +54,13 @@ def refresh(skill, html, verify=False):
     return len(records)
 
 
+def website_data(skill):
+    text = json.dumps(catalog(skill), ensure_ascii=False, indent=2)
+    return "const scenes = " + text + ";\n"
+
+
 if __name__ == "__main__":
+    (ROOT / "docs/prompts.js").write_text(
+        website_data(ROOT / "skills/linze-cover-studio"), encoding="utf-8", newline="\n"
+    )
     print(refresh(ROOT / "skills/linze-cover-studio", ROOT / "skills/linze-prompts.html"))

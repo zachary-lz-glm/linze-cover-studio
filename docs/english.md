@@ -1,5 +1,7 @@
 # Linze Cover Studio
 
+[Website](https://zachary-lz-glm.github.io/linze-cover-studio/) · [Prompt picker](https://zachary-lz-glm.github.io/linze-cover-studio/#prompts) · [Install](https://zachary-lz-glm.github.io/linze-cover-studio/#install)
+
 A Codex skill for street performances, live covers and duets. It helps select a continuous take, check pitch, mix vocals and backing tracks, plan vertical camera moves, find cover frames and write captions for Xiaohongshu and Douyin. The creative workflow and most diagnostics are in Chinese.
 
 [Browse 20 prompts in Chinese](../skills/linze-cover-studio/references/prompts.md) or [download the offline prompt picker](https://github.com/zachary-lz-glm/linze-cover-studio/releases/latest/download/linze-prompts.html). Select a task, edit the text and copy the full request. Choose the text-only button if the skill is already selected.

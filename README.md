@@ -1,6 +1,6 @@
-![林泽翻唱工作室 · 留住现场，听清你的声音](docs/studio.svg)
+[![林泽翻唱工作室 · 留住现场，听清你的声音](docs/studio.svg)](https://zachary-lz-glm.github.io/linze-cover-studio/)
 
-[**下载安装包**](https://github.com/zachary-lz-glm/linze-cover-studio/releases/latest/download/linze-cover-studio.zip)　·　[**20 个场景提示词**](skills/linze-cover-studio/references/prompts.md)　·　[**下载离线选句页**](https://github.com/zachary-lz-glm/linze-cover-studio/releases/latest/download/linze-prompts.html)　·　[安装与升级](docs/install.md)　·　[English](docs/english.md)
+[**打开官网**](https://zachary-lz-glm.github.io/linze-cover-studio/)　·　[**在线挑提示词**](https://zachary-lz-glm.github.io/linze-cover-studio/#prompts)　·　[**一键安装**](https://zachary-lz-glm.github.io/linze-cover-studio/#install)　·　[下载 ZIP](https://github.com/zachary-lz-glm/linze-cover-studio/releases/latest/download/linze-cover-studio.zip)　·　[English](docs/english.md)
 
 用 Codex 做路演和街唱翻唱。整条交给工作室，也可以只处理你在意的一句歌、一个镜头或一张封面。
 
@@ -25,7 +25,7 @@ $linze-cover-studio 帮我把这段路演制作成高质量翻唱短视频，保
 | 高音唱得好，截图不好看 | 唱段不动，另看开唱前、间奏和落麦。 | 封面候选和取舍理由 |
 | 抖音那句已经满意 | 只重写小红书，封面已经有歌名。 | 只给小红书定稿 |
 
-[打开全部提示词](skills/linze-cover-studio/references/prompts.md) · [下载选句页](https://github.com/zachary-lz-glm/linze-cover-studio/releases/latest/download/linze-prompts.html) 后用浏览器打开，搜“垫音”“只听”或“封面”，改好再复制。页面离线使用，录音和视频留在你自己的电脑上。
+[在线搜索、编辑和复制](https://zachary-lz-glm.github.io/linze-cover-studio/#prompts) · [打开全部提示词](skills/linze-cover-studio/references/prompts.md) · [下载选句页](https://github.com/zachary-lz-glm/linze-cover-studio/releases/latest/download/linze-prompts.html) 后用浏览器打开，搜“垫音”“只听”或“封面”，改好再复制。页面离线使用，录音和视频留在你自己的电脑上。
 
 <details>
 <summary><strong>复制一条只听、不修的请求</strong></summary>
