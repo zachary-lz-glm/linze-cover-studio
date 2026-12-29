@@ -223,6 +223,7 @@ def extra(payload):
 
 
 def doctor():
+    import matte_runtime
     import picture_setup
     import voicekit
 
@@ -314,12 +315,18 @@ def doctor():
         "人像细节": face and "mediapipe" in packages,
         "跨平台选帧": detector and mods["cv2"],
         "中文字体": rt.verified(rt.asset(rt.FONT), rt.FONT),
+        "片头与歌词字体": all(
+            (rt.HERE.parent / "assets/performance" / f).is_file()
+            and rt.sha(rt.HERE.parent / "assets/performance" / f) == h
+            for f, h in rt.PERFORMANCE_PINS.items()
+        ),
     }
     return {
         "release": rt.RELEASE,
         "recording_quality": "studio",
         "vocal_tools": voicekit.status(),
         "picture_tools": picture_setup.status(),
+        "temporal_matte": matte_runtime.status(),
         "setup": "personal" if rt.OWNER else "portable",
         "readiness": checks,
         "unavailable": [k for k, v in checks.items() if not v],
@@ -412,6 +419,11 @@ def cli():
         "--quality",
         choices=["live", "natural", "studio"],
         help="默认 studio 录音棚精修。live 只统一响度和渐变，natural 保留原自然精修链路",
+    )
+    q.add_argument(
+        "--visual",
+        choices=["auto", "performance", "classic"],
+        help="自动根据单人横片选现场构图，classic 保留旧版剪辑和排字",
     )
     q.add_argument(
         "--portrait",

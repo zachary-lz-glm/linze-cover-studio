@@ -30,11 +30,13 @@ S 是本次实际载入的 Skill 的 scripts 目录。路径中有空格须加�
   "song_range": [0, 89],
   "take": [15, 43],
   "box": [0.25, 0.06, 0.78, 1],
+  "visual": "performance",
+  "opening": "none",
   "shots": [[15, 0.62, 0.53, 0.47], [25.4, 0.86, 0.84, 0.55], [33, 0.61, 0.55]],
   "protect": [[25.8, "手和话筒", [0.43, 0.33, 0.54, 0.61]]],
   "captions": [[15.22, 18.85, "已核对的实唱短句"]],
-  "portrait": {"backend": "auto", "strength": 0.78, "fill": 0.7, "clarity": 0.65},
-  "stage": {"look": "concert", "strength": 0.85, "cues": [[15, 0.35], [24, 0.77], [41, 0.44]]},
+  "portrait": {"backend": "auto", "strength": 0.59, "fill": 0.48, "clarity": 0.4},
+  "stage": {"look": "live", "strength": 0.96},
   "sound": {"phase": true, "room": {"room": 0.32, "side": 0.74, "density": 0.5, "presence": 0.6, "space": 1.5}},
   "cover": {"at": 11.7, "x": 0.47, "y": 0.52, "height": 0.47, "label": "现场翻唱"}
 }
@@ -43,7 +45,7 @@ S 是本次实际载入的 Skill 的 scripts 目录。路径中有空格须加�
 只写已核对的项目。选段与命令行 `--range` 二选一。精确复用旧工程取 `work/film/plan.json` 内的帧边界。自动候选和成片时码不同，`work/audit.json` 与 `review-plan` 一律从本次片头零秒算。
 
 - **镜头**　`shots` 每行填开始秒、起幅与落幅占原图高度的比例，可加人物在竖片中的水平位置。第一镜从 take 起点开始，最后一镜自动延至片尾。整段按原速连续，换景别只改变构图。源视频逐帧查切镜、亮度、帧差，每三帧估一次人体。用 `motion.json` 和 `movement.csv` 定位边缘。抬手前先退景，移动前留空间，尾音稳定再推。源画面不足时停止硬推。竖拍近景优先保持。手和麦见 `protect`。旧版 `render` 仍用完整四元控制点，不能混用。
-- **舞台**　默认 `concert` 分开处理人和原场地，保留白衣层次和伸手时的肤色，detail 从 0 到 1 控制局部反差。`caption_style` 可选 concert 或 classic。首句本身以短歌名结尾时，concert 会在原句内强调歌名。没有核准的文字时不猜词。`theatre` 压低杂乱门头，`daylight` 更接近自然光，`amber` 偏暖。强度 0 关闭分区。场灯节点跟乐句，不按鼓点闪。逐帧柔边单独调人物和原舞台的曝光、色彩。检查白衣、头发、手指、麦与招牌明暗，光边明显就减弱。caption_y 是字幕中心高度，fade_out 为结尾画面淡出秒数。纯自动封面会尝试 YuNet 和 MediaPipe，前后相邻帧必须再看。封面可从同曲其他时刻取，手动坐标是中心和高度比例。
+- **舞台**　新项目默认使用 `stage.look=live` 整幅调色。全画面套同一张颜色查找表，轻调边缘亮度。保留现场招牌、灯带、白衬衫和暗部细节。强度为 0 时绕过舞台处理。自然模式不接收灯光节点，旧参数需移除 `cues`，或明确指定原风格。`stage.detail` 默认为 0，手动增加局部反差要检查白边。`caption_y` 是字幕中心高度，`fade_out` 为画面淡出秒数。
 - **声音**　先听 `untreated.wav` 和 `mix.wav`，再单独比较有实际校音时的 `polished.wav`。只对持续一致的短声道错位试校正，折叠变差自动回退。space 是人声与伴奏冲突频带最多让开的 dB，side 是人声侧声的保留系数。room 内的 room 控制 WPE 回混比例。现场已经干净时设 0。听到尾巴泵动、金属声或同唱声部变薄就退回。voice 与 bed 可给 gain_db、eq、ride、highpass_hz、dynamic_bands，格式见[混音工具](tools.md)。`sound.edits` 沿用经复听的单声线元音结构，使用原片绝对时间。左右共用相位和接缝。短促换声、间断或不可靠的音不修，不对着原版整曲吸附。可设 fade_start、fade_end 和 lufs。
 - **文案**　可在 copy 下分别给 xhs 与 douyin 提供 title、text、tags，遵守[发帖方法](posting.md)。不传时给保守草稿。实际成品另用 `post --verify` 复核。重做时页面预览、盲听和参考不进发帖包。
 - **验收**　`work/qc.json` 保留全部警告。校音会破坏周期波形相关性，原声告警要查未校音对照、包络和口型。任何 out_of_frame、闪边、露黑、切字、过曝、误跟人、发声与动作不合都回到原片修正。技术通过只证明测过的指标。参见[每轮复测](review.md)。
@@ -73,3 +75,17 @@ S 是本次实际载入的 Skill 的 scripts 目录。路径中有空格须加�
 - `--portrait auto` 默认按实际可用的组件处理。`local` 仅用本地保边处理，`gpupixel` 强制使用已安装的 GPUPixel，`off` 关闭局部人像。运镜、人物分区和整体光色独立。人像设置均为 0 至 1。不要叠加旧版 complexion。
 - 查 `work/clearance.json` 的原片秒、`motion.json` 的摇移、`film/plan.json` 的 `light` 和 `portrait`。识别失败时不得把跳过的帧算作美颜，也不能把姿态抽样当成完整口型与遮挡验收。锁音同帧页按 A 或 B 单看，S 并排。不同声音的页面仍按 A 或 B 切换声音。
 - 同一设备复测时固定原片、软件、模型、字体、选段、参数与已审批控制点。用两次全新工程运行 `compare-runs`。它核对 `work/reproduction.json` 并重读两份预览，列出有差异的项目。input、take、settings、sound、camera 分别描述原片、片段和处理计划。master_pcm 排除 WAV 文件头，video 和 aac 只比较编码数据，file 核对整个预览文件。封面、文案、实际表情与审美另看。记录仅供私人比对，不上传。
+
+## 4.5 的默认画面
+
+- `--visual auto` 用于单人现场。先检查转正后的横拍分辨率、脸部原生像素、可见比例和人物所在范围。满足条件且没有手写镜头表、未指定其他舞台风格时，按新方式构图。远脸、竖拍、脸被长时间挡住时使用兼容构图。发现原片切镜、多人或跟丢，仍停在复核处。查看 `work/direction.json` 的 requested、effective、cues 与 light_cues。
+- `--visual performance` 可在有 `shots` 时也采用新的轨迹规划器，仍需符合素材条件。`--visual classic` 可复核原有选段和构图。机器先找完整起句、真实停顿、伴奏变薄后的人声和余音。`work/selection.json` 里的 arc 提示哪些候选包含短起句、收尾回应、较长间隙。分数仅在这一段原片内比较，不是预测的点赞或完播率。
+- 有实唱字幕时，新构图默认省略片头大字。可在听审文件设置 `"opening": "brush"`、`"serif"` 或 `"none"` 控制手写、宋体或无片名。仅在有歌名、启用新构图和 concert 字幕时出片名。第一句随即唱到歌名就让标题提早退出或省略。短句前后的空隙仍按真实起声。需要署名且已经核对时才填 `credit`。避免页眉、片名、歌词三处重复。缺可信唱词时留白。
+- 默认按实际时间线为小红书、抖音各取一个候选，不跨出选段。用 `"cover": {"moments": [18.2, 38.1], "label": "现场翻唱"}` 分别指定两帧。此处的秒数是示例，须换成真实选段内的原片秒。通过 `at` 加 `x`、`y`、`height` 可从同曲其他时间手工选同一张，两种写法不可混用。查看 `cover-choices.json`、无字图和小图。没有确认的姓名不填。
+- 新构图使用 `live` 时不会调用人物分区。核对 `work/film/plan.json` 的 `light.look` 和 `light.segmented`。需要试灯光时可用 performance 构图与 `stage.look=concert`。完整 Mac 安装可用 RVM，给高可信区域内部增加少量亮度，单通道增量上限 6/255，不用掩膜加深背景。缺组件或单帧失效就保留整幅调色。可选灯光查看 `session_light` 的 frames、fallback_frames、source_checked_edges 和 phrase_level_span。
+- 手写镜头或跟踪不稳时，自动构图可能退回兼容镜头。这时 concert 灯光也退回整幅调色，跳过灯光节点，见 `direction.json` 的 `concert_fallback` 与成片复看提示。手选封面 `cover.at` 没有连续帧证据，按整幅画面调光，检查 `result.json` 中的 `cover.lighting`。要复核旧分区效果才显式指定 `--visual classic` 配原灯光风格。
+- 开启灯光后，查看 `work/film/plan.json` 的 `edge_review`。它在排字、脸部处理、淡出和编码前比较同一裁切调光前后的浅色边缘。每帧在画面中央区域每隔 6 像素取样。浅色边缘点至少 64 个才计入；若至少 12 个且占比达到 3% 的点灰度降低超过 32 级，就标记复看。`moments` 最多列五个相隔约一秒以上的时刻，`film_s` 是成片秒，`source_s` 是原片秒。白衣、栏杆、灯牌都会入样。阈值仅用于找位置，不能当作人物分割准确率。没有样本或没有提示也要看实际输出。
+- 不指定 `stage.caption_y` 时，新构图的 concert 字幕样式按真实字宽、单行或双行与手势位置试排，整段采用一个稳定高度。查看 `work/caption-layout.json` 的 initial_hits 和 selected_hits。数值表示姿态采样时手腕或食指靠近字幕的次数，不能证明真实碰字。review_seconds 使用原片绝对秒。长按胸、伸臂及低头时，逐项检查实际字幕、指尖和麦克风。手动高度优先。
+- 关键动作除自动检测外，可在原片给 `protect` 标记最远的指尖、近脸话筒和放下话筒的位置。每个点都检查裁框，保护框仍有可能靠近平台控件。手机预览需要另验。
+- 近景里，手腕和同侧食指在嘴边、握姿朝向画外时，取景会提前向这一侧多留一点空间。`motion.json` 的 `grip_room` 记录各镜头留得最多的时刻和相对增加的画宽。它只从握姿估计需要的范围，无法直接认出麦尾。即使手腕没出框，也要逐帧看抬头、话筒离嘴和切全景之前，尤其注意黑色尾端和平台右侧按钮。
+- `caption_align` 默认 `auto`。同一段先用真实字宽对比居中和左对齐，只有手势遮挡明显减少才换到左侧。尾段的两字短句回到中间。也可明确指定 `center` 或 `left`。唱句是否拆开由实听决定，按真实字头写入 `captions`，程序不靠标点或字数猜时码。

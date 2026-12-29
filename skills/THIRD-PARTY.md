@@ -1,6 +1,6 @@
 # 版本与来源
 
-林泽翻唱工作室 4.4。转载时请保留组件原有声明。这里列出软件与配套文件的来源，未授予任何音视频、字体以外的品牌、歌曲、肖像或平台发布权限。
+林泽翻唱工作室 4.5。转载时请保留组件原有声明。这里列出软件与配套文件的来源，未授予任何音视频、字体以外的品牌、歌曲、肖像或平台发布权限。
 
 ## 分享包随附
 
@@ -30,3 +30,11 @@ Smule Renaissance Small 源码与权重、torchfcpe、torchcrepe 发行包、Sig
 [GPUPixel](https://github.com/pixpark/gpupixel) 项目采用 Apache-2.0，许可原文见 assets/beauty/GPUPixel-LICENSE.txt。Mac 完整安装直接从发布方取得 [1.3.1 原件](https://github.com/pixpark/gpupixel/releases/tag/v1.3.1) 和 [MediaPipe 姿态模型](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker)。固定地址和摘要在 scripts/picture_setup.py。第三方模型及 SDK 的适用范围另计。未使用商业美颜 SDK 或授权文件。
 
 公开版附构建和适配代码。工程以外的授权请逐项核对上游条款。使用 OpenTune 前尤其注意其专用声码器的非商业限制。
+
+## 连续人像分区及排字
+
+[Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting) 项目采用 GPL-3.0，原文随 assets/beauty/RVM-LICENSE.txt 保存。普通分享包不附该权重。Apple 芯片 Mac 完整版从项目的 [v1.0.0](https://github.com/PeterL1n/RobustVideoMatting/releases/tag/v1.0.0) 下载 rvm_mobilenetv3_fp32.onnx，核对整文件摘要，交由单独的本地进程推理。私人恢复包保留原件。推理端使用 [ONNX Runtime](https://github.com/microsoft/onnxruntime) 及 [protobuf](https://github.com/protocolbuffers/protobuf) 的固定 wheel，地址、摘要见 scripts/locks/optical-mac.json。每个组件遵从其发布方条款。
+
+[Ma Shan Zheng](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/mashanzheng) 和 [Noto Serif SC](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notoserifsc) 原始字体和 SIL Open Font License 原文随 assets/performance 一起保留。版权归文件所列作者。
+
+[Smule Renaissance Small 模型卡](https://huggingface.co/smulelabs/Smule-Renaissance-Small) 与 [官方源码](https://github.com/smulelabs/smule-renaissance/tree/b80e3a69c347f1290e62dddcb8e069654825aa7b) 均标注 MIT。两种 4.5 包都附校验过的原始模型、配套源码、说明和原许可，共七个文件。版权归 smulelabs，见 assets/voice/renaissance/LICENSE。安装器不直接运行随附的示例程序，各原件版本与 SHA-256 见 scripts/locks/vocal-assets.json。

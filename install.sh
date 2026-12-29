@@ -4,9 +4,9 @@
 linze_install() (
     set -euo pipefail
     umask 077
-    local version='v4.4.0'
+    local version='v4.5.0'
     local asset='linze-cover-studio.zip'
-    local digest='5baa822a5ad77ca296c32bf3c47895cee513872d4f58608885ee4be3e0ad465b'
+    local digest='cbe25c374640e413ddfb387b1ad08e9e4d8bde3be56e8cf0014d7ef33e66cc49'
     local url="https://github.com/zachary-lz-glm/linze-cover-studio/releases/download/$version/$asset"
     local work zip actual flag local_file=''
     local args=()

@@ -18,8 +18,8 @@ import build_release as release
 class Distribution(unittest.TestCase):
     def test_exact_manifest(self):
         members = release.contents()
-        self.assertEqual(len(members), 103)
-        self.assertEqual(len(json.loads(members["files.json"])), 93)
+        self.assertEqual(len(members), 122)
+        self.assertEqual(len(json.loads(members["files.json"])), 112)
         for path in members:
             self.assertNotIn("..", Path(path).parts)
             self.assertNotIn(
@@ -39,7 +39,7 @@ class Distribution(unittest.TestCase):
         voice = files[s + "locks/vocal-assets.json"]
         self.assertEqual(len(json.loads(voice)), 46)
         self.assertIn(hashlib.sha256(voice).hexdigest(), files[s + "voicekit.py"].decode())
-        for group, n in (("mac-build", 12), ("vocal-mac", 43)):
+        for group, n in (("mac-build", 12), ("vocal-mac", 43), ("optical-mac", 2)):
             pins = json.loads(files[s + "locks/" + group + ".json"])
             self.assertEqual(len(pins), n)
             for url, digest in pins.values():
@@ -50,19 +50,43 @@ class Distribution(unittest.TestCase):
             self.assertIn("--studio", files[runner].decode())
         self.assertIn("--require-studio", files["install.py"].decode())
 
+    def test_only_the_pinned_voice_files_and_public_optics_are_bundled(self):
+        files = release.contents()
+        root = "linze-cover-studio/"
+        pins = json.loads(files[root + "scripts/locks/vocal-assets.json"])
+        original = {
+            root + "assets/voice/" + name: entry["sha256"]
+            for name, entry in pins.items()
+            if name.startswith("renaissance/")
+        }
+        self.assertEqual(len(original), 7)
+        self.assertIn(root + "assets/voice/renaissance/LICENSE", original)
+        actual = {
+            key: hashlib.sha256(raw).hexdigest()
+            for key, raw in files.items()
+            if key.startswith(root + "assets/voice/")
+        }
+        self.assertEqual(actual, original)
+        self.assertIn(root + "assets/beauty/RVM-LICENSE.txt", files)
+        self.assertFalse(any("rvm_mobilenetv3" in path or "offline/" in path for path in files))
+        for family in ("mashanzheng", "notoserifsc"):
+            prefix = root + "assets/performance/" + family + "/"
+            self.assertIn(prefix + "OFL.txt", files)
+            self.assertEqual(sum(f.startswith(prefix) and f.endswith(".ttf") for f in files), 1)
+
     def test_scenario_sources(self):
         from prompts import catalog
 
         records = catalog(release.SKILL)
-        self.assertEqual(len(records), 26)
+        self.assertEqual(len(records), 27)
         self.assertEqual(len({row["group"] for row in records}), 6)
-        self.assertEqual(len({row["text"] for row in records}), 26)
+        self.assertEqual(len({row["text"] for row in records}), 27)
         for entry in records:
             self.assertTrue(all(v.strip() for v in entry.values()))
         primary = "$linze-cover-studio " + records[0]["text"]
         self.assertIn(primary, (ROOT / "README.md").read_text(encoding="utf-8"))
         self.assertEqual(
-            release.refresh(release.SKILL, release.KITS / "linze-prompts.html", verify=True), 26
+            release.refresh(release.SKILL, release.KITS / "linze-prompts.html", verify=True), 27
         )
 
     def test_rebuild(self):

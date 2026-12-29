@@ -1,0 +1,10 @@
+{
+  "onnxruntime==1.32.0": [
+    "https://files.pythonhosted.org/packages/6f/a4/480cd367bc135dd9951c89d461cc6af6be9302cd2ce91e231f6cb0e7ee1b/onnxruntime-1.32.0-cp312-cp312-macosx_14_0_arm64.whl",
+    "d52510bbbcc880c13b826f7d75cdf33ac5cf0bb864d960000fc29ce73f0cb83e"
+  ],
+  "protobuf==7.37.1": [
+    "https://files.pythonhosted.org/packages/ec/5e/92e4f253cdc5a3c5ff1ddddef8342294480e75d7fd36cf3b0329ee21fa67/protobuf-7.37.1-cp310-abi3-macosx_10_9_universal2.whl",
+    "e68478a816f168492354ee05fea56fd114ecf3d19014a9e8bd2afb15ecb82713"
+  ]
+}

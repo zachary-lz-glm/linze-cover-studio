@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>林泽翻唱工作室 · Linze Cover Studio</title>
-<meta name="description" content="给 Codex 一段路演，做录音棚级精修、舞台调光、自然人像、竖屏跟拍、封面和文案。26 个使用场景在线挑选，改好直接复制。">
+<meta name="description" content="给 Codex 一段路演，做录音棚级精修、舞台调光、自然人像、竖屏跟拍、封面和文案。27 个使用场景在线挑选，改好直接复制。">
 <meta name="theme-color" content="#f6f4ed">
 <link rel="icon" href="./mark.svg">
 <link rel="canonical" href="https://zachary-lz-glm.github.io/linze-cover-studio/">
-<link rel="stylesheet" href="./site.css?v=4.4.0">
-<script defer src="./prompts.js?v=4.4.0"></script>
-<script defer src="./site.js?v=4.4.0"></script>
+<link rel="stylesheet" href="./site.css?v=4.5.0">
+<script defer src="./prompts.js?v=4.5.0"></script>
+<script defer src="./site.js?v=4.5.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true"><defs>
@@ -35,18 +35,18 @@
 <main id="top">
 <section class="hero"><div class="wrap lead">
 <div class="intro">
-<div class="eyebrow"><i></i> LINZE COVER STUDIO <span>V4.4</span></div>
+<div class="eyebrow"><i></i> LINZE COVER STUDIO <span>V4.5</span></div>
 <h1>留住现场，<br>听清你的声音<span>。</span></h1>
-<p>把路演原片交给 Codex。录音棚级精修保留你的唱法，镜头跟住表情和手势。再挑一张封面，写好小红书和抖音文案。</p>
+<p>把路演原片交给 Codex。保留你的唱法和现场光，做录音棚级精修、竖屏跟拍和双平台封面。</p>
 <div class="actions"><a class="btn hot" href="#prompts">挑一句提示词 <svg><use href="#next"/></svg></a><a class="btn line" href="#install"><svg><use href="#down"/></svg>一键安装</a></div>
 </div>
 <div class="art" aria-hidden="true"><div class="disc"></div><svg id="sound" viewBox="0 0 660 132" preserveAspectRatio="none"></svg><div class="ring"></div><img src="./mic.svg" alt="" fetchpriority="high">
-<div class="caption">REC <b>●</b></div><div class="index">LZ — 044</div>
+<div class="caption">REC <b>●</b></div><div class="index">LZ — 045</div>
 </div>
 </div></section>
 <section class="wrap section" id="prompts">
 <div class="heading"><div><div class="kicker">01 <em></em> PROMPT LIBRARY</div><h2>提示词选择器</h2></div>
-<label class="find"><svg><use href="#search"/></svg><input id="query" type="search" autocomplete="off" aria-label="搜索全部 26 个场景" placeholder="搜索 26 个场景，如修音、对唱"></label></div>
+<label class="find"><svg><use href="#search"/></svg><input id="query" type="search" autocomplete="off" aria-label="搜索全部 27 个场景" placeholder="搜索 27 个场景，如修音、对唱"></label></div>
 <noscript>在 <a href="https://github.com/zachary-lz-glm/linze-cover-studio/blob/main/skills/linze-cover-studio/references/prompts.md">GitHub 提示词清单</a>中查看所有使用场景。</noscript>
 <div id="groups" class="tabs" role="group" aria-label="使用场景"></div>
 <div class="workspace">
@@ -59,31 +59,34 @@
 <p class="hint">在 Codex 里已经选了工作室标签？只复制正文就好。</p>
 </article></div>
 <div id="nothing" hidden>没有找到匹配的场景。<button id="clear">清空搜索</button></div>
-<div class="below">可以直接改字，刷新后恢复原句。分享链接只包含场景编号。<a href="https://github.com/zachary-lz-glm/linze-cover-studio/releases/latest/download/linze-prompts.html">下载离线版 <svg><use href="#down"/></svg></a></div>
+<div class="below">可以直接改字，刷新后恢复原句。分享链接只包含场景编号。<a href="https://github.com/zachary-lz-glm/linze-cover-studio/releases/download/v4.5.0/linze-prompts.html">下载离线版 <svg><use href="#down"/></svg></a></div>
 </section>
 <section id="studio"><div class="wrap section">
 <div class="kicker">02 <em></em> THE STUDIO</div>
 <h2>从开口到落麦。</h2>
-<p class="about">林泽翻唱工作室是一套给 Codex 用的现场翻唱制作工具。只有一条手机录像也能开工。你可以做完整一条，也可以让它只处理一句歌、一个镜头或一张封面。</p>
+<p class="about">只有一条手机录像也能开工。直接从副歌开唱，还是多留一句铺垫？用同一段演唱试两个开头，再决定怎么剪。<a class="try-scene" href="#scene-27">比较两个开头 <svg><use href="#next"/></svg></a></p>
 <div class="features">
 <section><div class="figure audio"><svg id="track" viewBox="0 0 300 80" aria-hidden="true"></svg></div><h3>听唱法，留住细节</h3><p>先分离主唱和现场底声，听清每个长音。用 OpenTune 试修需要调整的音块，切换三版同响度试听，保留气口和颤音。</p><a href="#scene-11">试试同响度盲听 <svg><use href="#next"/></svg></a></section>
-<section><div class="figure frame"><div></div><i></i></div><h3>手势和表情都入镜</h3><p>伸手前退一点，长音收住再靠近。保留原舞台，分开处理人脸、白衣和背景灯牌。只改画面时，可以锁住同段成片的声音。</p><a href="#scene-14">只改竖屏运镜 <svg><use href="#next"/></svg></a></section>
-<section><div class="figure covers"><i></i><i></i><i></i></div><h3>给封面另选一帧</h3><p>高音适合放在片里，落麦后的一个眼神也许更适合封面。分别准备小红书和抖音文案，交给你决定何时发。</p><a href="#scene-15">挑自然的封面时刻 <svg><use href="#next"/></svg></a></section>
+<section><div class="figure frame"><div></div><i></i></div><h3>给手势和话筒留点空间</h3><p>伸手和收麦前，镜头提前拉开。整幅调色保留衣缘和舞台灯光。只改画面时，锁住同段成片的声音。</p><a href="#scene-14">只改竖屏运镜 <svg><use href="#next"/></svg></a></section>
+<section><div class="figure covers"><i></i><i></i><i></i></div><h3>两个平台，分别选帧</h3><p>高音留在片里，封面可以用落麦后的眼神。小红书看 3:4 构图，抖音看 9:16 竖图。两张都缩小看一遍，再配文案。</p><a href="#scene-15">挑自然的封面时刻 <svg><use href="#next"/></svg></a></section>
 </div></div></section>
 <section class="wrap section setup" id="install"><div><div class="kicker">03 <em></em> INSTALL</div><h2>安装工作室</h2>
-<p class="about">选句无需安装。4.4 完整版适用于 Apple 芯片 Mac，需 macOS 15 及以上和 Xcode 命令行工具。预留 12 GB，首次会联网校验组件并在本机编译。</p>
-<a class="textlink" href="https://github.com/zachary-lz-glm/linze-cover-studio/blob/main/docs/install.md">查看系统要求与排查方法 <svg><use href="#diagonal"/></svg></a>
+<p class="about">选句无需安装。4.5 完整版适用于 Apple 芯片 Mac，需 macOS 15 及以上和 Xcode 命令行工具。预留 12 GB，首次会联网校验组件并在本机编译。</p>
+<div class="install-links"><a class="textlink" href="https://github.com/zachary-lz-glm/linze-cover-studio/blob/v4.5.0/docs/install.md">安装与排查 <svg><use href="#diagonal"/></svg></a>
+<a class="textlink" href="https://github.com/zachary-lz-glm/linze-cover-studio/releases/tag/v4.5.0">4.5 更新说明 <svg><use href="#diagonal"/></svg></a>
+<a class="textlink" href="https://github.com/zachary-lz-glm/linze-cover-studio/releases/download/v4.5.0/SHA256SUMS.txt">校验文件 <svg><use href="#down"/></svg></a></div>
 </div><div class="installer"><div id="modes" class="tabs" role="group" aria-label="安装方式"></div><h3 id="method"></h3><p id="explain"></p>
 <div id="cmd"><code id="command"></code></div><div class="actions"><button id="copycmd" class="btn hot"><svg><use href="#copy"/></svg><span>复制安装请求</span></button>
-<a class="btn line" href="https://github.com/zachary-lz-glm/linze-cover-studio/releases/latest/download/linze-cover-studio.zip"><svg><use href="#down"/></svg>下载安装包</a></div>
-<p class="hint">安装后新开一次 Codex 会话，贴入提示词，附上原片。<a href="#prompts">去选一句 ↑</a></p></div>
+<a class="btn line" href="https://github.com/zachary-lz-glm/linze-cover-studio/releases/download/v4.5.0/linze-cover-studio.zip"><svg><use href="#down"/></svg>下载安装包</a></div>
+<p class="hint">ZIP 约 81 MB。安装后新开 Codex 会话，附上原片。<a href="#prompts">去选一句 ↑</a></p></div>
 </section>
 <section class="wrap faq"><h3>常见问题</h3>
 <details><summary>我只有一段手机录像，能做吗？</summary><p>可以。把原片给 Codex，对唱时说明哪位是你，多首同录时说清想做哪首。有干声或同版伴奏可以一起给。现场混录可能存在串音，分离工具无法保证拆出每个人的独立干声。</p></details>
+<details><summary>为什么会有亮边复查图？</summary><p>灯光调整让浅色边缘明显变暗时，工作室会在本机工程生成对照图。红点标出需要回看的位置，灯牌也可能触发。请对照衣袖、发丝和话筒检查，红点不会出现在成片里。</p></details>
 <details><summary>原片需要上传到这个网站吗？</summary><p>本页不接收音视频，也不保存你写的内容。媒体脚本在电脑上处理，不会自动发帖。Codex 自身可能需要联网，请在提供素材前核对客户端的数据设置，仅使用有权处理的材料。</p></details>
 <details><summary>Windows 和 Linux 可以用吗？</summary><p>可以在线挑提示词。完整工具已在 Apple 芯片 Mac 上测试。Windows x64 和 Linux x86_64 的标准安装入口为实验支持，不含 Mac 专用扩展，尚未实机验证。解压后 Windows 运行 Start-Windows.cmd，Linux 运行 bash start-linux.sh。</p></details>
 <details><summary>装好后，每次出片都会一样吗？</summary><p>完整安装会获取同一批固定版本的工具。原片、选段、手动校音点、字体和设备都可能影响结果。用同一份参数导出两次，compare-runs 可分别核对母带、视频与音轨。没有听审点时，快捷入口只做自动试剪。</p></details>
-<details><summary>已经安装了旧版，怎么更新？</summary><p>选安装区的「升级」并查看命令。支持未经修改的 4.0 至 4.3 标准发行目录，先备份再切换。自定义目录和软链接会保留原样。只想用现成提示词可以直接从网页复制。</p></details>
+<details><summary>已经安装了旧版，怎么更新？</summary><p>选安装区的「升级」并查看命令。支持未经修改的 4.0 至 4.4 官方发行目录，先备份再切换。自定义目录和软链接会保留原样。只想用现成提示词可以直接从网页复制。</p></details>
 </section>
 </main>
 <footer><div class="wrap"><a class="logo" href="#top"><svg><use href="#logo"/></svg>林泽翻唱工作室</a><a href="https://github.com/zachary-lz-glm/linze-cover-studio/releases">版本记录 ↗</a><a href="https://github.com/zachary-lz-glm/linze-cover-studio/issues">反馈问题 ↗</a><a href="#top">回到顶部 ↑</a></div></footer>

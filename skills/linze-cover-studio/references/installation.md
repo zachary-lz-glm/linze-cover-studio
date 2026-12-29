@@ -14,7 +14,7 @@ Mac 首次下载的脚本可能受系统安全策略限制。先核对来源和�
 
 ## 工具如何就位
 
-- 分享包自带工作流脚本、盲听页面、YuNet、Noto Sans SC 和许可文件，以及[一键制作](onecut.md)所用的原始工具包、人物分区模型和本地索引适配。首次联网安装按平台下载独立的 uv、两版 Python、三套隔离库、FFmpeg 与 ffprobe、HTDemucs 及 MediaPipe 人像模型。仅安装入口取网，不上传原片、音轨或发布数据。大模型推理用 CPU。预留 5 GB 安装空间，工程另计。实际模型和依赖版本见 `scripts/locks`、`scripts/runtime.py` 与安装包说明。
+- 分享包自带工作流脚本、盲听页面、YuNet、Noto Sans SC、Noto Serif SC、马善政楷书及许可文件，以及[一键制作](onecut.md)所用的原始工具包、人物分区模型和本地索引适配。首次联网安装按平台下载独立的 uv、两版 Python、三套隔离库、FFmpeg 与 ffprobe、HTDemucs 及 MediaPipe 人像模型。仅安装入口取网，不上传原片、音轨或发布数据。大模型推理用 CPU。预留 5 GB 安装空间，工程另计。实际模型和依赖版本见 `scripts/locks`、`scripts/runtime.py` 与安装包说明。
 - 个人离线恢复包只匹配 Apple 芯片 Mac，含 `offline` 目录。安装器自动禁止联网。一般分享版首次联网，安装后分析与制作脚本可脱网使用。对话模型、授权网页查询、系统组件另计，不承诺整个 Codex 离线。
 - 使用者级目录为 `~/.agents/skills/linze-cover-studio`。工具在 `~/.linze-cover-studio/v4`，Windows 对应用户主目录。安装完成新开会话，输入 `$linze-cover-studio` 并附原片。脚本路径以当前实际载入的 Skill 为准。不要把其他人的私有工作区、素材路径或配置复制过来。
 - 用 `scripts/studio doctor`（Windows 用 `scripts/studio.cmd doctor`）查看版本和缺项。首次、换机或修复后用 `selftest` 实跑。验收用临时校准信号，不读取用户的作品。工具验收不能替代实听、看动作、核对人物和手机检查。
@@ -24,7 +24,7 @@ Mac 首次下载的脚本可能受系统安全策略限制。先核对来源和�
 
 ### 完整安装与复测
 
-公开版在 Apple 芯片 Mac 上优先用 `完整安装-Mac.command`，等同于在解压目录运行 `bash Start-Mac.command --studio`。需要 macOS 15 或更高版本、可用的 Apple 开发者命令行工具、网络和约 12 GB 可用空间。脚本核对上游文件摘要，创建独立声音环境，从固定的源码构建 OpenTune 和 Signalsmith，安装姿态模型与 GPUPixel，运行校准后才登记。编译日志在工具目录的 `studio-cache/build.log`。若中断，检查错误后原样重试。不要混用 --studio、--offline 和 --core-only。
+公开版在 Apple 芯片 Mac 上优先用 `完整安装-Mac.command`，等同于在解压目录运行 `bash Start-Mac.command --studio`。需要 macOS 15 或更高版本、可用的 Apple 开发者命令行工具、网络和约 12 GB 可用空间。脚本核对上游文件摘要，创建独立声音环境，从固定的源码构建 OpenTune 和 Signalsmith，安装姿态模型、GPUPixel 与 RVM 连续人物分区，运行校准后才登记。编译日志在工具目录的 `studio-cache/build.log`。若中断，检查错误后原样重试。不要混用 --studio、--offline 和 --core-only。
 
 标准安装也默认用录音棚级混音，可用本地柔肤与人物跟拍。它不主动下载额外的专用模型、桌面宿主和 GPUPixel。要补齐时，重新从同版完整 ZIP 运行上面的完整安装。仅复制 Skill 目录不能配置媒体工具。个人离线恢复包已带这些原件和专用宿主，按普通入口离线安装，无需运行原厂系统安装器。
 
@@ -34,13 +34,13 @@ S="$HOME/.agents/skills/linze-cover-studio/scripts/studio"
 "$S" selftest --require-studio
 ```
 
-检查 doctor 的 `vocal_tools.host`、`inference_environment`、`signalsmith`、`picture_tools.pose` 和 `gpupixel`。完整自检须返回 `studio_extensions: true`。公开环境的 `original_mac_pkg` 可以是 false，表示没有个人留档用的官方安装器。控制宿主从固定源码构建，不依赖该留档。实际编辑、声音采用和人像跳过数量查[本地工程记录](onecut.md)。
+检查 doctor 的 `vocal_tools.host`、`inference_environment`、`signalsmith`、`picture_tools.pose`、`picture_tools.gpupixel` 和 `temporal_matte` 的两项布尔值。完整自检须返回 `studio_extensions: true`。公开环境的 `original_mac_pkg` 可以是 false，表示没有个人留档用的官方安装器。控制宿主从固定源码构建，不依赖该留档。实际编辑、声音采用和人像跳过数量查[本地工程记录](onecut.md)。
 
-## 已装 4.0、4.1、4.2 或 4.3，怎么升级
+## 已装 4.0、4.1、4.2、4.3 或 4.4，怎么升级
 
-在 4.4 完整解压目录中，Mac 完整版运行 `bash Start-Mac.command --studio --upgrade`，标准版去掉 `--studio`，Windows 用 `.\Start-Windows.cmd --upgrade`，Linux 用 `bash start-linux.sh --upgrade`。首次安装无需加这个参数。已装相同版本会复用。只想用提示词可直接打开安装包内的 `linze-prompts.html`，不用升级。
+在 4.5 完整解压目录中，Mac 完整版运行 `bash Start-Mac.command --studio --upgrade`，标准版去掉 `--studio`，Windows 用 `.\Start-Windows.cmd --upgrade`，Linux 用 `bash start-linux.sh --upgrade`。首次安装无需加这个参数。已装相同版本会复用。只想用提示词可直接打开安装包内的 `linze-prompts.html`，不用升级。
 
-升级仅接受未改动的 4.0、4.1、4.2 或 4.3 发行目录。工具自检通过后，旧技能移到与 skills 并列的 linze-backups 下，保留终端打印的备份路径。切换失败会尝试还原。个人版、额外文件、链接或内容不匹配时停止，不要删除旧版来绕过检查。原片和项目不在迁移范围。
+升级仅接受未改动的 4.0、4.1、4.2、4.3 或 4.4 发行目录。工具自检通过后，旧技能移到与 skills 并列的 linze-backups 下，保留终端打印的备份路径。切换失败会尝试还原。个人版、额外文件、链接或内容不匹配时停止，不要删除旧版来绕过检查。原片和项目不在迁移范围。
 
 ## 第一次使用
 
@@ -51,3 +51,5 @@ $linze-cover-studio 把这段路演做成录音棚级精修的翻唱短视频。
 ```
 
 对唱补一句哪位是你，多首同录说清想做哪首。只选唱段、只修一句、只做封面或发帖时，从[使用场景和提示词](prompts.md)挑一句。实际用法见[工具说明](tools.md)。
+
+4.5 分享包内有 Smule Renaissance Small 的原始修复权重、源码及 MIT 许可。完整安装核对并复制本地原件，其他声音和画面组件仍按清单获取。在安装器提示原件被改动时，请重新解压可信原包，不要跳过摘要核对。网络断线会有限重试，中断后可从原入口复用已验证的缓存。

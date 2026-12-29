@@ -45,6 +45,15 @@ def refresh(skill, html, verify=False):
         raise ValueError("找不到场景数据")
     head, rest = page.split(START)
     _, tail = rest.split(END, 1)
+    runtime = (skill / "scripts/runtime.py").read_text(encoding="utf-8")
+    version = re.search(r'^RELEASE\s*=\s*"(\d+\.\d+)\.\d+"', runtime, re.MULTILINE)
+    if not version:
+        raise ValueError("无法确认工作室版本")
+    head, count = re.subn(
+        r'(<span class="num muted">)\d+\.\d+(</span>)', lambda m: m[1] + version[1] + m[2], head
+    )
+    if count != 1:
+        raise ValueError("请核对提示词页面版本位置")
     data = json.dumps(records, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     updated = head + START + data + END + tail
     if page != updated:

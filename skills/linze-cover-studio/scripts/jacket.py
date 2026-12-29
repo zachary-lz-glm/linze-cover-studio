@@ -20,7 +20,7 @@ def font(size, weight, serif=False):
     return f
 
 
-def letter(picture, song, line):
+def letter(picture, song, line, protect_contrast=False):
     _width, height = picture.size
     paper = (255, 248, 227, 255)
     words = Image.new("RGBA", picture.size)
@@ -52,6 +52,19 @@ def letter(picture, song, line):
             base += 55
         label = "  ".join(line) if len(line) < 7 else line
         ink.text((98, base + 106), label, font=font(38, 555), anchor="ls", fill=paper)
+    if protect_contrast:
+        # Letter shadows, not a subject-shaped exposure mask. Keep type legible over a white sleeve.
+        from performance_type import Ink
+
+        matte = words.getchannel("A")
+        bounds = matte.getbbox()
+        need(bounds is not None, "无法绘制封面文字，请核实歌名")
+        left, top, right, bottom = bounds
+        result = np.array(picture)
+        Ink(matte.crop((left, top, right, bottom)), paper[:3], lyric=True).show(
+            result, (left + right) / 2, (top + bottom) / 2, 1.0
+        )
+        return Image.fromarray(result)
     shade = Image.new("RGBA", picture.size, (0, 0, 0, 0))
     shade.putalpha(
         words.getchannel("A").filter(ImageFilter.GaussianBlur(11)).point(lambda x: int(x * 0.50))
@@ -60,7 +73,19 @@ def letter(picture, song, line):
     return Image.alpha_composite(both, words).convert("RGB")
 
 
-def covers(src, info, track, recipe, cfg, song, dest):
+def capture_in_take(cfg, recipe, fps):
+    """Reserve a single original frame when the manual pick shares the film's decoder."""
+    if "at" not in cfg:
+        return None
+    keys(cfg, "at x y height label")
+    if recipe["stage"]["look"] != "live" and recipe["visual"] != "performance":
+        return None
+    start, end = (round(t * fps) for t in recipe["take"])
+    index = round(seconds(cfg["at"]) * fps)
+    return {index - start: None} if start <= index < end else None
+
+
+def covers(src, info, track, recipe, cfg, song, dest, stills=None):
     import cv2
 
     keys(cfg, "at x y height label")
@@ -103,30 +128,45 @@ def covers(src, info, track, recipe, cfg, song, dest):
     from studio import call, exe
 
     # Exact frame, normalized orientation, same original time base as the film.
-    binary = call(
-        [
-            exe("ffmpeg"),
-            "-v",
-            "error",
-            "-nostdin",
-            "-protocol_whitelist",
-            "file,pipe",
-            "-i",
-            src,
-            "-map",
-            f"0:{info['video']['index']}",
-            "-vf",
-            f"select='eq(n,{index})',format=rgb24",
-            "-frames:v",
-            1,
-            "-f",
-            "rawvideo",
-            "pipe:1",
-        ]
+    light = Stage(
+        recipe["stage"], recipe["take"], performance=recipe.get("visual") == "performance"
     )
-    need(len(binary) == h * w * 3, "无法读取本曲封面帧")
-    frame = np.frombuffer(binary, np.uint8).reshape(h, w, 3)
-    light = Stage(recipe["stage"], recipe["take"])
+    if stills is not None:
+        # Pick the original, before grading, face work or typography. No mask is needed.
+        captured = stills.get(index - round(recipe["take"][0] * fps))
+        need(captured is not None, "未捕获指定的手动封面原帧")
+        frame = captured[0]
+        need(frame.shape == (h, w, 3) and frame.dtype == np.uint8, "手动封面原帧尺寸或格式异常")
+    else:
+        # For another moment of the same song, match the full-frame colour matrix.
+        convert = (
+            "scale=in_color_matrix=bt709:out_range=full,"
+            if light.full_frame and info["video"].get("color_space") == "bt709"
+            else ""
+        )
+        binary = call(
+            [
+                exe("ffmpeg"),
+                "-v",
+                "error",
+                "-nostdin",
+                "-protocol_whitelist",
+                "file,pipe",
+                "-i",
+                src,
+                "-map",
+                f"0:{info['video']['index']}",
+                "-vf",
+                f"select='eq(n,{index})',{convert}format=rgb24",
+                "-frames:v",
+                1,
+                "-f",
+                "rawvideo",
+                "pipe:1",
+            ]
+        )
+        need(len(binary) == h * w * 3, "无法读取本曲封面帧")
+        frame = np.frombuffer(binary, np.uint8).reshape(h, w, 3)
     for name, height in (("xhs", 1440), ("douyin", 1920)):
         ch = min(h, h * hh * height / 1440, w * height / 1080)
         cw = ch * 1080 / height
@@ -144,7 +184,7 @@ def covers(src, info, track, recipe, cfg, song, dest):
         photo = Image.fromarray(rgb)
         photo.save(dest / (name + "-clean.jpg"), quality=96, subsampling=0)
         if song:
-            photo = letter(photo, song, label)
+            photo = letter(photo, song, label, protect_contrast=light.full_frame)
         photo.save(dest / (name + ".jpg"), quality=96, subsampling=0)
         photo.resize((180, height // 6), Image.Resampling.LANCZOS).save(
             dest / (name + "-small.png")
@@ -153,6 +193,8 @@ def covers(src, info, track, recipe, cfg, song, dest):
         "frame": index,
         "source_s": index / fps,
         "auto": automatic,
+        "from_render": stills is not None,
+        "lighting": {"look": light.look, "segmented": light.person is not None},
         "note": "需复核人物、表情、字与手机缩略图。未对素材做人像重建。",
     }
 

@@ -116,7 +116,11 @@ article .btn,.installer .btn{font-size:15px;min-height:46px;padding:0 20px}
 .features a:hover{color:white}
 .setup{display:grid;grid-template-columns:4fr 6fr;gap:6%}
 .setup .about{margin:22px 0}
+.install-links{display:flex;flex-wrap:wrap;gap:9px 20px}
 .textlink{font-size:15px;display:inline-flex}
+.try-scene{display:inline-flex;align-items:center;gap:5px;margin-left:.45em;white-space:nowrap;color:#ff9677;font-weight:600}
+.try-scene svg{width:17px;height:17px}
+.try-scene:hover{color:#ffd3c5}
 #modes{margin-bottom:25px}
 #modes button{font-size:14px;padding:6px 14px}
 #explain{margin:10px 0 18px;font-size:15px}

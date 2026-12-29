@@ -50,3 +50,10 @@
 - [GPUPixel 1.3.1](https://github.com/pixpark/gpupixel/releases/tag/v1.3.1) 的 Mac 归档原样校验保留在 picture 下。配套进程只调用 BeautyFaceFilter，回传的像素差分经过工作室自己的皮肤、器官、遮挡和时序保护。没有启用瘦脸、大眼或第三方人脸识别模块。平台与实际架构以本机校验为准。
 - [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) 保护面部区域，[Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) 提供肩、腕和足部参考。工作室的运镜程序计算整段取景路径，处理器不会生成身体或替换人脸。
 - [Wink](https://wink.cn/) 的分区补光思路和 [PixelFree](https://github.com/uu-code007/PixelFreeEffects) 的独立 SDK 授权提示用于选型。没有附带它们的商业程序、滤镜、模型或授权文件，也不需要它们的账号。
+
+## 4.5 演唱现场
+
+- [Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting) 的 [MobileNetV3 浮点模型](https://github.com/PeterL1n/RobustVideoMatting/releases/tag/v1.0.0) 按原件校验。完整安装用独立的 ONNX Runtime 进程传递相邻帧状态。整幅自然调色不需要分区模型。RVM 只在需要连续分区的选项中使用，PP-HumanSeg 保留给兼容模式。模型不识别身份，不提供商业授权保证。
+- [AutoFlip](https://research.google/blog/autoflip-an-open-source-framework-for-intelligent-video-reframing/) 提供按场景区分静止与平滑跟拍的参考。实际运镜由本地代码结合乐句、手势、视线和机位规划，未引入整套框架。
+- [马善政楷书和 Noto Serif SC](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl) 保留原始字体和 OFL 文件。分别用于短标题、短句和封面。排字前核对文字和时码。
+- [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) 仍只作为对照。远距离的脸、持麦与发丝在连续放大中容易改变，未加入默认流程。原片局部反差处理有幅度上限，不合成五官。

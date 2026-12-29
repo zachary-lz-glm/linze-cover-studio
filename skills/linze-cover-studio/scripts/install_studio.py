@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import time
 import urllib.parse
 import zipfile
 from pathlib import Path
@@ -69,7 +70,7 @@ def obtain(item):
     check(url.startswith("https://") and len(sha) == 64, "无效的组件地址或摘要")
     with tempfile.TemporaryDirectory(dir=dest.parent) as d:
         tmp = Path(d) / "component"
-        execute(
+        args = (
             "/usr/bin/curl",
             "-q",
             "--proto",
@@ -90,9 +91,53 @@ def obtain(item):
             tmp,
             url,
         )
+        # Retry interrupted transports only. HTTP errors, certificate validation and
+        # SHA-256 mismatches never justify changing origins or accepting a partial file.
+        for attempt in range(3):
+            try:
+                execute(*args)
+                break
+            except subprocess.CalledProcessError as err:
+                if err.returncode not in (18, 35, 52, 55, 56) or attempt == 2:
+                    raise
+                delay = 2 ** (attempt + 1)
+                print(
+                    f"  {dest.name} 连接中断，{delay} 秒后从原地址重试（{attempt + 1}/2）",
+                    flush=True,
+                )
+                time.sleep(delay)
         vk.check_file(tmp, sha)
         tmp.replace(dest)
     return dest
+
+
+def original_or_remote(name, entry, dest):
+    """Prefer the authenticated original supplied by the kit. Never execute it at install."""
+    source = rt.HERE.parent / "assets/voice" / name
+    target = dest / name
+    if name.partition("/")[0] != "renaissance" or not source.is_file():
+        return (target, entry["source"], entry["sha256"])
+    check(
+        source.resolve().is_relative_to((rt.HERE.parent / "assets/voice").resolve()),
+        "配套文件不在技能包内",
+    )
+    vk.check_file(source, entry["sha256"])
+    if target == source:
+        return None
+    check(
+        target.resolve().is_relative_to(rt.ROOT.resolve()) and not target.is_symlink(),
+        "组件目录异常",
+    )
+    if target.exists():
+        vk.check_file(target, entry["sha256"])
+        return None
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as temp:
+        staged = Path(temp) / "component"
+        shutil.copyfile(source, staged)
+        vk.check_file(staged, entry["sha256"])
+        staged.replace(target)
+    return None
 
 
 def fetch_all():
@@ -101,7 +146,12 @@ def fetch_all():
     sources = json.loads(index.read_text())
     dest = vk.AUDIO_ROOT
     dest.mkdir(parents=True, exist_ok=True)
-    tasks = [(dest / name, v["source"], v["sha256"]) for name, v in sources.items()]
+    tasks = []
+    for name, entry in sources.items():
+        remote = original_or_remote(name, entry, dest)
+        if remote is not None:
+            tasks.append(remote)
+    print(f"  已核对包内修复原件 {len(sources) - len(tasks)} 份", flush=True)
     records = json.loads((LOCKS / "vocal-mac.json").read_text())
     wheels = {}
     for url, digest in records.values():
@@ -327,6 +377,10 @@ def install():
 
     print("  核验姿态模型与 GPUPixel 原版，编译并测试本机滤镜", flush=True)
     picture_setup.install(obtain)
+    import matte_runtime
+
+    print("  核对视频人像分区原件及依赖，运行连续两帧测试", flush=True)
+    matte_runtime.install(obtain)
     wheels, files = fetch_all()
     py = python_tools("vocal", "3.11.16", wheels)
     execute(py, "-I", "-B", "-c", "import torch,torchaudio,torchfcpe,torchcrepe")

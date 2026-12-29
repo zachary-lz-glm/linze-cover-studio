@@ -368,7 +368,9 @@ def complexion(rgb, row):
     return result
 
 
-def render(c, root, info, src, plan, times, positions, caps, dest, skin, observations=None):
+def render(
+    c, root, info, src, plan, times, positions, caps, dest, skin, observations=None, stills=None
+):
     import cv2
 
     cv2.setNumThreads(3)
@@ -405,26 +407,50 @@ def render(c, root, info, src, plan, times, positions, caps, dest, skin, observa
         )
     font = str(root / c["font"]) if c.get("font") else None
     stage = None
+    edge_review = None
+    modern = c.get("visual") == "performance"
     if "stage" in c:
+        from live_tone import EdgeReview
         from stage import Stage, pose_for_frame, words, write_line
 
-        stage = Stage(c["stage"], list(map(seconds, c["take"])))
-        marks = [
-            (
-                l,
-                r,
-                words(
-                    txt,
-                    stage.cinematic,
-                    c.get("song_title", "")
-                    if i == 0 and l - times[0] < 0.6 and r - l >= 1.65
-                    else "",
-                ),
-            )
-            for i, (l, r, txt) in enumerate(caps)
-        ]
+        stage = Stage(c["stage"], list(map(seconds, c["take"])), performance=modern)
+        if stage.base:
+            edge_review = EdgeReview(times[0])
+        marks = (
+            []
+            if modern and stage.cinematic
+            else [
+                (
+                    l,
+                    r,
+                    words(
+                        txt,
+                        stage.cinematic,
+                        c.get("song_title", "")
+                        if i == 0 and l - times[0] < 0.6 and r - l >= 1.65
+                        else "",
+                    ),
+                )
+                for i, (l, r, txt) in enumerate(caps)
+            ]
+        )
     else:
         marks = [(l, r, title(txt, font)) for l, r, txt in caps]
+    text_track = None
+    if modern and stage and stage.cinematic:
+        from performance_type import Captions
+
+        text_track = Captions(
+            c.get("song_title", ""),
+            caps,
+            times[0],
+            plan["source_seconds"][1],
+            stage.caption_y,
+            c.get("opening", "brush"),
+            c.get("credit", ""),
+            c.get("caption_align", "center"),
+        )
+        marks = []
     opening = title(c["headline"], font, True) if c.get("headline") else None
     grade = palette(c.get("grade", {})) if c.get("grade") else None
     portrait = None
@@ -450,6 +476,7 @@ def render(c, root, info, src, plan, times, positions, caps, dest, skin, observa
             faces, body, detector = observations
             need(len(faces) == len(times), "人像定位与原片帧数不同，停止套用")
             plan["guide"] = {"detector": detector, "body_samples": len(body)}
+    session = None
     save = newdir(dest)
     w, h = info["upright"]
     # Trim by frame number. A decimal seek can silently select the following frame.
@@ -532,7 +559,16 @@ def render(c, root, info, src, plan, times, positions, caps, dest, skin, observa
     ):
         try:
             if "guide" in plan:
-                portrait = Portrait(faces, float(Fraction(plan["fps"])), c["portrait"])
+                if modern and stage and stage.base and stage.look == "concert":
+                    from matte_runtime import status as temporal_status
+                    from session_light import Session
+
+                    if all(temporal_status().values()):
+                        session = Session.create(src, info, plan["source_seconds"], observations)
+                    else:
+                        plan["alerts"].append("此环境未配齐连续分区模型，保留整幅现场调色")
+                if portrait_settings(c["portrait"])[0]:
+                    portrait = Portrait(faces, float(Fraction(plan["fps"])), c["portrait"])
             for index, (t, pos) in enumerate(zip(times, positions, strict=True)):
                 buf = rd.stdout.read(w * h * 3)
                 need(len(buf) == w * h * 3, "原片解码长度与计划不符")
@@ -544,16 +580,32 @@ def render(c, root, info, src, plan, times, positions, caps, dest, skin, observa
                     rgb = apply_grade(rgb, grade)
                 cut = index == 0 or any(times[index - 1] < u <= t for u in plan["cuts"])
                 if stage:
+                    pre_light = rgb
                     pose = (
                         pose_for_frame(observations[1], t, pos, [w, h])
                         if observations is not None
                         else None
                     )
-                    rgb = stage.apply(rgb, t, cut, pose)
+                    fg = session.get(frame, index, t, pos, (W, H)) if session else None
+                    if fg is not None:
+                        rgb = session.shade(rgb, fg, stage.light(t), stage.base, stage.detail)
+                        stage.n += 1
+                    else:
+                        rgb = stage.apply(rgb, t, cut, pose)
+                    if edge_review is not None:
+                        edge_review.observe(pre_light, rgb, index, t)
+                if stills is not None and index in stills:
+                    # Save only chosen frames, in memory, with the same temporal evidence as the film.
+                    if session is not None and session.alpha is not None:
+                        stills[index] = (frame, session.last, session.rect)
+                    else:
+                        stills[index] = (frame, None, None)
                 if portrait is not None:
                     rgb = portrait.apply(rgb, index, pos, cut)
                 if opening is not None and t - times[0] < 2.8:
                     draw(rgb, opening, 275, min(1.0, (2.8 - t + times[0]) / 0.48))
+                if text_track is not None:
+                    text_track.apply(rgb, t)
                 for l, r, mark in marks:
                     if l <= t < r:
                         opacity = min(1.0, (t - l + 0.024) / 0.08, (r - t) / 0.09)
@@ -570,17 +622,33 @@ def render(c, root, info, src, plan, times, positions, caps, dest, skin, observa
                     rgb = stage.finish(rgb, t)
                 wr.stdin.write(memoryview(rgb))
         finally:
-            rd.stdout.close()
-            wr.stdin.close()
+            if session is not None:
+                session.close()
             if portrait is not None:
                 portrait.close()
+            rd.stdout.close()
+            wr.stdin.close()
         need(rd.wait() == 0 and wr.wait() == 0, "渲染未完成，不可交付")
     if stage:
         plan["light"] = {
             "look": stage.look,
+            "segmented": bool(session is not None or (not stage.full_frame and stage.base)),
             "mask_fallback": stage.fallback,
             "frames": stage.n,
         }
+    if edge_review is not None:
+        checks = plan["edge_review"] = edge_review.report()
+        if checks["moments"]:
+            marks = "、".join(f"{m['film_s']:.2f}" for m in checks["moments"])
+            plan["alerts"].append(f"调光后浅色边缘明显变暗，复看成片第 {marks} 秒的衣缘和舞台字")
+            try:
+                checks["sheet"] = edge_review.sheet(save, checks["moments"])
+            except (OSError, ValueError) as error:
+                plan["alerts"].append(f"未能生成亮边对照图，请按时码复看成片。{error}")
+        elif not checks["measured_frames"]:
+            plan["alerts"].append("浅色边缘样本不足，请对照原片检查人物与背景交界")
+    if session is not None:
+        plan["session_light"] = session.report()
     if portrait is not None:
         plan["portrait"] = portrait.report()
         plan["alerts"].extend(plan["portrait"]["reasons"])
@@ -735,9 +803,10 @@ def camera(a, observations=None):
     c = load(path)
     keys(
         c,
-        "source song take shots protect captions master headline font grade complexion stage portrait portrait_box lock_audio song_title",
+        "source song take shots protect captions master headline font grade complexion stage portrait portrait_box lock_audio song_title visual opening credit caption_align",
     )
     need(isinstance(c.get("song_title", ""), str), "歌名须是文字")
+    need(c.get("visual", "classic") in ("classic", "performance"), "运镜模式无效")
     if "portrait" in c:
         from beauty import portrait_settings
 
@@ -774,4 +843,5 @@ def camera(a, observations=None):
         a.out,
         skin,
         observations,
+        getattr(a, "stills", None),
     )

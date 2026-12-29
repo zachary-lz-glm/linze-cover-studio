@@ -9,7 +9,13 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-RELEASE = "4.4.0"
+RELEASE = "4.5.0"
+PERFORMANCE_PINS = {
+    "mashanzheng/MaShanZheng-Regular.ttf": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+    "mashanzheng/OFL.txt": "d7bdb1cee215b689e23c2f95672a6084c790542170648267a55114103d756a08",
+    "notoserifsc/NotoSerifSC[wght].ttf": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+    "notoserifsc/OFL.txt": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+}
 HOME = (
     Path(os.environ.get("LINZE_HOME") or Path.home() / ".linze-cover-studio").expanduser().resolve()
 )

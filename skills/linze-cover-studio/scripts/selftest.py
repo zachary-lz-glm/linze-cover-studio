@@ -114,13 +114,24 @@ def validate(core_only=False):
     step("正在核对内置原包、分区模型和空间处理")
     from acoustics import reflected
     from bundled import activate
-    from stage import Performer, words
+    from stage import Performer, Stage, words
 
     activate()
     from scenedetect import AdaptiveDetector, FrameTimecode
     from tinytag import TinyTag
 
     black = np.zeros((192, 192, 3), dtype="uint8")
+    live = Stage({"look": "live"}, (0.0, 2.0))
+    ramp = np.tile(np.arange(192, dtype=np.uint8)[None, :, None], (192, 1, 3))
+    sample = live.apply(ramp, 0.0, True)
+    need(
+        live.person is None
+        and sample.shape == ramp.shape
+        and np.array_equal(sample, live.apply(ramp, 0.5, False))
+        and not np.array_equal(ramp, sample),
+        "整幅自然调色未通过",
+    )
+    checks["现场调色"] = "整幅色表与固定光场，两帧一致，未使用人物遮罩"
     mask = Performer().mask(black)
     need(mask.shape == (192, 192) and np.isfinite(mask).all(), "人物模型无法运行")
     need(
@@ -240,8 +251,15 @@ with vision.PoseLandmarker.create_from_options(opts) as model:
                 ]
             )
             checks["姿态模型"] = "已加载并通过空白帧检查"
+        matte = all(status["temporal_matte"].values())
+        if matte:
+            import matte_runtime
+
+            matte_runtime.verify()
+            checks["RVM 连续两帧"] = matte_runtime.MODEL_HASH[:12]
         enhanced = (
-            all(voice[k] for k in ("host", "signalsmith", "archive", "inference_environment"))
+            matte
+            and all(voice[k] for k in ("host", "signalsmith", "archive", "inference_environment"))
             and picture["pose"]
             and picture["gpupixel"]
         )

@@ -198,6 +198,16 @@ def verify_manifest():
         "scripts/runtime.py",
         "scripts/onecut.py",
         "scripts/picture_setup.py",
+        "scripts/matte_runtime.py",
+        "scripts/locks/optical-mac.json",
+        "assets/voice/renaissance/LICENSE",
+        "assets/voice/renaissance/smule-renaissance-small.pt",
+        "scripts/performance_cover.py",
+        "scripts/performance_camera.py",
+        "scripts/performance_type.py",
+        "scripts/session_light.py",
+        "scripts/live_tone.py",
+        *("assets/performance/" + f for f in rt.PERFORMANCE_PINS),
         "scripts/install_studio.py",
         "assets/vendor/manifest.json",
         "SKILL.md",
@@ -252,6 +262,8 @@ def previous(items):
         json.dumps(items, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest() in {
         PREVIOUS,
+        "a8131b0da5bef98e7817e754888250e62e5d5d1cd7efa05f498a28dcd8b1b582",
+        "c6678839e66ff5a755c3509946fd38a14aad2f3630775591eef66678edfb17f4",
         "e354928d6c08eb1f4caad0f14dabe9743affea1d9ecb787d0b45e858201b4a9e",
         "603a05fcb6fabcf674f4a05ea03c7fa6ae7550a84d1644b5a9505aacd096569c",
         "613fccb204f0ac5ebbf7864d4c8f0fdcdcb836ed855359e5a4635f7a8006ba37",
@@ -281,7 +293,7 @@ def destination(tree, upgrade=False):
         previous(current),
         f"现有目录有修改或版本未知，未覆盖 {dest}。只测试工具可使用 --no-register。",
     )
-    require(upgrade, "已安装旧版。若要备份旧版并更新到 4.4，请在启动命令后加 --upgrade。")
+    require(upgrade, "已安装旧版。若要备份旧版并更新到 4.5，请在启动命令后加 --upgrade。")
     return dest
 
 
@@ -302,7 +314,7 @@ def register(dest, tree, upgrade=False):
             vault = dest.parent.parent / "linze-backups"
             require(not vault.is_symlink(), "请检查备份目录，未改动旧版。")
             vault.mkdir(mode=0o700, exist_ok=True)
-            backup = Path(tempfile.mkdtemp(prefix="before-4.4-", dir=vault)) / dest.name
+            backup = Path(tempfile.mkdtemp(prefix="before-4.5-", dir=vault)) / dest.name
             dest.rename(backup)
         try:
             require(not dest.is_symlink() and not dest.exists(), "出现同名路径，停止登记。")
@@ -413,7 +425,7 @@ def main():
     parser.add_argument(
         "--upgrade",
         action="store_true",
-        help="仅备份并更新未经修改的 4.0、4.1、4.2 或 4.3 发行版",
+        help="仅备份并更新未经修改的 4.0、4.1、4.2、4.3 或 4.4 发行版",
     )
     parser.add_argument(
         "--studio",
@@ -466,7 +478,10 @@ def main():
         import picture_setup
 
         picture_setup.install(helper=(SKILL / "assets/beauty/linze-gpu").read_bytes())
-    if args.studio:
+        import matte_runtime
+
+        matte_runtime.install(cache=MIRROR / "optics")
+    elif args.studio:
         import install_studio
 
         install_studio.install()

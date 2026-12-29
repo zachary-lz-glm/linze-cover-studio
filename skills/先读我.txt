@@ -1,4 +1,4 @@
-林泽翻唱工作室    4.4
+林泽翻唱工作室    4.5
 路演原片  /  录音棚级精修  /  竖屏运镜  /  封面与发帖
 
 01   想直接做一条
@@ -22,13 +22,13 @@ Apple 芯片 Mac 完整安装后也能双击「一键剪片.command」，选一�
 浏览器没法打开时看 linze-cover-studio/references/prompts.md。
 没有装媒体工具也可以让 Codex 按这份文件帮你起草文案。
 
-默认音质为录音棚级。Mac 完整安装提供 OpenTune、声音修复、姿态跟踪和 GPUPixel 人像处理。标准安装保留分轨混音、局部校音、自动运镜和本地人像处理。裸片先建工程，未经听审的音不会自动拉到音阶上。
+默认音质为录音棚级。Mac 完整安装提供 OpenTune、声音修复、姿态跟踪、GPUPixel 自然人像和 RVM 连续人物分区。新项目默认使用整幅现场调色。RVM 供额外灯光试验。标准安装保留分轨混音、局部校音、自动运镜和本地人像处理。裸片先建工程，未经听审的音不会自动拉到音阶上。
 
 03   首次安装
 
 把完整解压的文件夹交给能操作本机的 Codex，再发下面这句。
 
-请核对来源和系统后安装这里的林泽翻唱工作室 4.4。兼容的 Apple 芯片 Mac 用 --studio，运行 selftest --require-studio。保留已有版本，先不处理作品。
+请核对来源和系统后安装这里的林泽翻唱工作室 4.5。兼容的 Apple 芯片 Mac 用 --studio，运行 selftest --require-studio。保留已有版本，先不处理作品。
 
 也可以自己打开对应入口。
 Apple 芯片 Mac，macOS 15 起，完整安装    完整安装-Mac.command
@@ -37,5 +37,5 @@ Windows x64（实验支持）                Start-Windows.cmd
 Linux x86_64（实验支持）               bash start-linux.sh
 
 首次公开安装需要网络，标准版预留 5 GB。完整版预留 12 GB，需 Xcode 命令行工具，首次会在本机编译。作品另计。只运行来源可信的脚本。未做系统公证。
-自检和登记成功后新开会话。4.0 至 4.3 用户详见 linze-cover-studio/references/installation.md 的升级方法。
+自检和登记成功后新开会话。4.0 至 4.4 用户详见 linze-cover-studio/references/installation.md 的升级方法。
 使用你有权处理的素材。现场串音可能无法彻底分开，校准结果不代表每首歌的实际效果。组件见 THIRD-PARTY.md。

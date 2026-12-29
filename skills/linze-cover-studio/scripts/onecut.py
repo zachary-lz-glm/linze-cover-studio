@@ -14,7 +14,7 @@ import runtime as rt
 import soundfile as sf
 from audio_chain import keys
 from cutmix import phrases, process_take
-from jacket import covers, nominate
+from jacket import capture_in_take, covers, nominate
 from posting import check_copy
 from studio import RATE, dump, load, local, need, newdir, probe, read, seconds, window
 
@@ -58,6 +58,19 @@ def snap_visual_boundaries(brief, requested, take):
     return result
 
 
+def stage_for_shot(custom, requested, session, take):
+    """Keep the lighting decision independent of tracking and manual camera cues."""
+    look = custom.get("look", "concert" if requested == "classic" or custom.get("cues") else "live")
+    if look == "concert" and not session and requested != "classic":
+        from stage import settings
+
+        # Validate the requested controls even though a single-frame matte must
+        # not replace the temporal one when the camera falls back.
+        settings({**custom, "look": look}, take)
+        return {**custom, "look": "live", "cues": []}, True
+    return {**custom, "look": look}, False
+
+
 def select_motion(src, info, song, take, params, work, voice, master):
     area = params.get("box") or director.framing_area(src, info, take)
     track, scan = director.scan(src, info, take, area, work / "movement.csv")
@@ -83,15 +96,60 @@ def select_motion(src, info, song, take, params, work, voice, master):
 
     observations = observe(src, info, take, track)
     faces, body, detector = observations
-    cues = params.get("shots") or phrase_plan(
-        take, params.get("captions", []), auto, track, info["upright"]
+    import performance_camera as performance
+    from session_light import phrase_lights
+
+    requested = params.get("visual", "auto")
+    custom = params.get("stage", {})
+    compatible = performance.available(info, track, faces)
+    session = compatible and (
+        requested == "performance"
+        or (
+            requested == "auto"
+            and not params.get("shots")
+            and custom.get("look", "live") in ("live", "concert")
+        )
     )
+    custom, light_fallback = stage_for_shot(custom, requested, session, take)
+    look = custom["look"]
+    natural = look == "live"
+    if session:
+        cues = params.get("shots") or performance.choose(
+            voice, take, auto, params.get("captions", []), track, faces, body, info["upright"]
+        )
+        light = phrase_lights(voice, take)
+    else:
+        cues = params.get("shots") or phrase_plan(
+            take, params.get("captions", []), auto, track, info["upright"]
+        )
+    if natural:
+        light = []
     protection = [
         [seconds(t), name, list(camera.box(box))] for t, name, box in params.get("protect", [])
     ]
-    shots = design(cues, take, track, info["upright"], faces, protection, body)
+    grip_log = []
+    shots = (
+        performance.compose(cues, take, track, info, faces, body, protection, grip_log)
+        if session
+        else design(cues, take, track, info["upright"], faces, protection, body)
+    )
+    store(
+        work / "direction.json",
+        {
+            "requested": requested,
+            "effective": "performance" if session else "classic",
+            "reliable_landscape": compatible,
+            "look": look,
+            "concert_fallback": light_fallback,
+            "cues": cues,
+            "light_cues": custom.get("cues", light),
+        },
+    )
     cfg = {
         "source": str(src),
+        "visual": "performance" if session else "classic",
+        "opening": params.get("opening", "none" if params.get("captions") else "brush"),
+        "credit": params.get("credit", ""),
         "master": str(master),
         "take": take,
         "song": song,
@@ -99,22 +157,50 @@ def select_motion(src, info, song, take, params, work, voice, master):
         "protect": protection,
         "captions": params.get("captions", []),
         "grade": params.get(
-            "grade", {"saturation": 0.96, "contrast": 1.02, "highlight_rolloff": 0.32}
+            "grade",
+            {}
+            if session or natural
+            else {"saturation": 0.96, "contrast": 1.02, "highlight_rolloff": 0.32},
         ),
         "stage": {
-            "strength": 0.85,
-            "look": "concert",
+            "strength": 0.96 if natural else 0.91 if session else 0.85,
+            "caption_y": 0.710 if session else 0.721,
+            "look": look,
             "fade_out": 0.35,
             "cues": light,
-            **params.get("stage", {}),
+            **custom,
         },
-        "portrait": params.get("portrait", {}),
+        "portrait": {
+            **({"strength": 0.59, "clarity": 0.40, "fill": 0.48} if natural else {}),
+            **params.get("portrait", {}),
+        },
         "portrait_box": area,
         "song_title": params.get("title", ""),
         "lock_audio": params.get("lock_audio", False),
     }
-    plan, ts, moves, _ = camera.geometry(cfg, info)
+    plan, ts, moves, titles = camera.geometry(cfg, info)
     audit = director.audit_motion(ts, moves, track, info, plan)
+    if grip_log:
+        audit["grip_room"] = grip_log
+    if light_fallback:
+        audit["light_fallback"] = "兼容构图使用整幅现场调色，未应用 concert 分区灯光和灯光节点"
+    if session and titles and custom.get("caption_style", "concert") == "concert":
+        from performance_type import place
+
+        layout = place(
+            titles,
+            take,
+            ts,
+            moves,
+            body,
+            info["upright"],
+            custom.get("caption_y"),
+            params.get("caption_align", "auto"),
+        )
+        cfg["caption_align"] = layout["align"]
+        cfg["stage"]["caption_y"] = layout["height"]
+        audit["caption_layout"] = layout
+        store(work / "caption-layout.json", layout)
     edge = clearance(ts, moves, faces, body, info["upright"])
     edge["detector"] = detector
     audit["pose"] = {k: len(v) if isinstance(v, list) else v for k, v in edge.items()}
@@ -194,8 +280,13 @@ def build(a):
     brief = load(a.brief) if a.brief else {}
     keys(
         brief,
-        "song_range take title shots box protect captions sound stage grade cover copy listen_marks portrait",
+        "song_range take title shots box protect captions sound stage grade cover copy listen_marks portrait visual opening credit caption_align",
     )
+    if getattr(a, "visual", None):
+        brief["visual"] = a.visual
+    need(brief.get("visual", "auto") in ("performance", "classic", "auto"), "未知画面模式")
+    need(brief.get("opening", "brush") in ("brush", "serif", "none"), "片头可选 brush、serif、none")
+    need(brief.get("caption_align", "auto") in ("auto", "center", "left"), "未知字幕对齐方式")
     need("video" in info and len(info["audio"]) == 1, "需单机位、单音轨的本地录像")
     need(
         abs(info["audio"][0]["relative_start_s"]) <= 0.001,
@@ -260,7 +351,7 @@ def build(a):
         options = []
         span = scope
     else:
-        options = phrases(voice, bed)
+        options = phrases(voice, bed, live=brief.get("visual", "auto") != "classic")
         for opt in options:
             opt["take"] = [scope[0] + v for v in opt["take"]]
         span = options[0]["take"]
@@ -271,7 +362,7 @@ def build(a):
         {
             "take": take,
             "candidates": options,
-            "clock": "原片秒。自动候选按人声与间隙估计，需要核对人物和语义。",
+            "clock": "原片秒。自动候选按人声、间隙和伴奏对比估计。arc 只供定位复听，需核对人物、断句和现场回应。",
         },
     )
     start = round(take[0] * RATE) - round(scope[0] * RATE)
@@ -353,8 +444,17 @@ def build(a):
     recipe, track, motion, observations = select_motion(
         src, info, song, take, brief, work, lead, master
     )
+    chosen = brief.get("cover", {})
+    planned = None
+    fps = float(Fraction(info["video"]["avg_frame_rate"]))
+    stills = capture_in_take(chosen, recipe, fps)
+    if recipe["visual"] == "performance" and "at" not in chosen:
+        from performance_cover import moments
+
+        planned = moments(chosen, observations[0], take, fps)
+        stills = dict.fromkeys(planned[2])
     result = camera.camera(
-        Namespace(recipe=work / "camera.json", action="render", out=work / "film"),
+        Namespace(recipe=work / "camera.json", action="render", out=work / "film", stills=stills),
         observations,
     )
     movie = output / "竖屏试片.mp4"
@@ -374,6 +474,11 @@ def build(a):
         )
     store(work / "qc.json", measured)
     need(not measured["errors"], "成片技术检查失败，请查看 work/qc.json")
+    if motion.get("light_fallback"):
+        result["alerts"].append(motion["light_fallback"])
+    if motion.get("grip_room"):
+        marks = "、".join(f"{m['film_s']:.2f}" for m in motion["grip_room"])
+        result["alerts"].append(f"根据握姿给话筒预留空间，复看成片第 {marks} 秒附近的麦尾和手势")
     if motion["out_of_frame"] or motion["review_times"]:
         result["alerts"].append("主体靠近画边，请按 work/motion.json 核对动作和右侧遮挡")
     if any(motion["pose"].get(k) for k in ("face_review", "hand_review", "wide_feet_out")):
@@ -384,21 +489,18 @@ def build(a):
         for edit in voice_log["moves"]:
             for detail in edit["listen_again"]:
                 result["alerts"].append(f"成片 {edit['start']:.2f} 秒，{detail}")
-    chosen = brief.get("cover", {})
-    if "at" not in chosen:
-        scope_for_cover = song if not selected or "song_range" in brief else take
-        candidate = nominate(src, info, scope_for_cover, take, track, work)
-        chosen = {**candidate, **chosen}
-    cover = covers(
-        src,
-        info,
-        track,
-        {**recipe, "fps": Fraction(result["fps"])},
-        chosen,
-        title,
-        work,
-    )
-    cover["auto"] = "at" not in brief.get("cover", {})
+    cover_recipe = {**recipe, "fps": Fraction(result["fps"])}
+    if planned is not None:
+        from performance_cover import covers as concert_covers
+
+        cover = concert_covers(info, cover_recipe, planned, title, work, observations, stills)
+    else:
+        if "at" not in chosen:
+            scope_for_cover = song if not selected or "song_range" in brief else take
+            candidate = nominate(src, info, scope_for_cover, take, track, work)
+            chosen = {**candidate, **chosen}
+        cover = covers(src, info, track, cover_recipe, chosen, title, work, stills=stills)
+        cover["auto"] = "at" not in brief.get("cover", {})
     for key in ("xhs", "douyin"):
         (work / (key + ".jpg")).rename(
             output / ("小红书封面.jpg" if key == "xhs" else "抖音封面.jpg")
@@ -419,6 +521,9 @@ def build(a):
         "frames": result["frames"],
         "motion": motion,
         "portrait": result.get("portrait"),
+        "visual": recipe["visual"],
+        "lighting": result.get("session_light", result.get("light")),
+        "edge_review": result.get("edge_review"),
         "locked_aac": result.get("locked", {}).get("aac"),
         "master": str(master),
         "quality": sound["quality"],

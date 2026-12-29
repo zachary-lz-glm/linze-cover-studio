@@ -8,3 +8,6 @@ skills/linze-cover-studio/assets/vendor/manifest.json text eol=lf diff
 skills/linze-cover-studio/assets/beauty/** -text -diff
 *.whl binary
 *.tar.gz binary
+*.pt binary
+skills/linze-cover-studio/assets/voice/renaissance/** -text -diff
+skills/linze-cover-studio/assets/performance/** -text -diff

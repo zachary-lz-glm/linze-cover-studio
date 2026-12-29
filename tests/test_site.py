@@ -1,5 +1,6 @@
 """Verify that the public Pages site stays in sync with the packaged skill."""
 
+import json
 import re
 import sys
 import unittest
@@ -34,7 +35,7 @@ class Website(unittest.TestCase):
         self.assertEqual(len(page.ids), len(set(page.ids)))
         for link in page.links:
             if link.startswith("#scene-"):
-                self.assertIn(int(link[7:]), range(1, 27))
+                self.assertIn(int(link[7:]), range(1, 28))
             elif link.startswith("#"):
                 self.assertIn(link[1:], page.ids)
             elif not link.startswith("https://"):
@@ -54,6 +55,41 @@ class Website(unittest.TestCase):
             "/v" + release + "/install.sh | bash -s -- --studio",
             (ROOT / "docs/site.js").read_text(),
         )
+
+    def test_downloads_badges_and_installers_agree(self):
+        source = (ROOT / "docs/index.html").read_text(encoding="utf-8")
+        runner = (ROOT / "install.sh").read_text(encoding="utf-8")
+        version = re.search(r"local version='v([0-9.]+)'", runner)[1]
+        short = version.rsplit(".", 1)[0]
+        runtime = (ROOT / "skills/linze-cover-studio/scripts/runtime.py").read_text()
+        self.assertIn(f'RELEASE = "{version}"', runtime)
+        self.assertIn(f">V{short}</span>", source)
+        self.assertIn(f">V {short}</text>", (ROOT / "docs/studio.svg").read_text())
+        self.assertIn(f">{short}</span>", (ROOT / "skills/linze-prompts.html").read_text())
+        page = Page()
+        page.feed(source)
+        base = "https://github.com/zachary-lz-glm/linze-cover-studio/releases/"
+        self.assertIn(base + "tag/v" + version, page.links)
+        for name in ("linze-cover-studio.zip", "linze-prompts.html", "SHA256SUMS.txt"):
+            self.assertIn(f"{base}download/v{version}/{name}", page.links)
+        for file in ("README.md", "docs/english.md", "docs/install.md"):
+            doc = (ROOT / file).read_text(encoding="utf-8")
+            self.assertIn(f"/v{version}/install.sh | bash -s -- --studio", doc)
+            self.assertIn(f"download/v{version}/linze-cover-studio.zip", doc)
+
+    def test_shared_scenes_keep_their_identity_when_catalog_order_changes(self):
+        js = (ROOT / "docs/site.js").read_text(encoding="utf-8")
+        mapping = json.loads(re.search(r"const sceneIndex = (\{.*?\});", js, re.DOTALL)[1])
+        catalog = prompts.catalog(ROOT / "skills/linze-cover-studio")
+        self.assertEqual(set(mapping), {row["title"] for row in catalog})
+        self.assertEqual({value[0] for value in mapping.values()}, set(range(1, 28)))
+        self.assertTrue(all(value[1].strip() for value in mapping.values()))
+        self.assertEqual(mapping["两个人唱，镜头跟着接唱走"][0], 2)
+        self.assertEqual(mapping["做一组同响度试听"][0], 11)
+        self.assertEqual(mapping["只重做竖屏运镜"][0], 14)
+        self.assertEqual(mapping["只选封面时刻，先别排字"][0], 15)
+        self.assertEqual(mapping["换电脑后查两次导出是否一致"][0], 26)
+        self.assertEqual(mapping["比两个开头，挑能留住人的那句"][0], 27)
 
     def test_catalog_in_sync(self):
         self.assertEqual(

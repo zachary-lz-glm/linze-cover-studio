@@ -14,11 +14,15 @@ def settings(cfg, take):
     need(cfg.get("caption_style", "concert") in ("concert", "classic"), "未知字幕样式")
     base = scalar(cfg.get("strength", 0.72), 0, 1)
     style = cfg.get("look", "theatre")
-    need(style in ("theatre", "daylight", "amber", "concert"), "未知灯光风格")
+    need(style in ("theatre", "daylight", "amber", "concert", "live"), "未知灯光风格")
     y = scalar(cfg.get("caption_y", 0.721), 0.22, 0.744)
     fade = scalar(cfg.get("fade_out", 0), 0, min(1.5, (take[1] - take[0]) * 0.3))
     cues = cfg.get("cues", [])
     env = None
+    need(
+        style != "live" or not cues,
+        "整幅现场调色不使用分区灯光节点，请移除 cues 或明确指定分区风格",
+    )
     if cues:
         t = [seconds(r[0]) for r in cues]
         vals = [scalar(r[1], 0, 1) for r in cues]
@@ -113,18 +117,26 @@ def hand_weight(pose, r, g, b, w, h):
 
 
 class Stage:
-    def __init__(self, config, take):
+    def __init__(self, config, take, performance=False):
         self.base, self.look, self.caption_y, self.fade, self.env = settings(config, take)
         self.detail = scalar(config.get("detail", 0.56 if self.look == "concert" else 0), 0, 1)
         self.cinematic = (
-            config.get("caption_style", "concert" if self.look == "concert" else "classic")
+            config.get(
+                "caption_style", "concert" if self.look in ("concert", "live") else "classic"
+            )
             == "concert"
         )
         self.end = take[-1]
-        self.person = Performer() if self.base else None
+        self.full_frame = self.look == "live" or (performance and self.look == "concert")
+        self.person = Performer() if self.base and not self.full_frame else None
         self.previous = None
         self.fallback = 0
         self.n = 0
+        if self.full_frame:
+            from live_tone import LiveTone
+
+            self.live = LiveTone() if self.base else None
+            return
         z = np.arange(256)
         self.skin_lut = np.column_stack(
             [
@@ -183,6 +195,8 @@ class Stage:
         if not self.base:
             return rgb
         self.n += 1
+        if self.full_frame:
+            return self.live.draw(rgb, self.base, self.detail)
         light = self.light(t)
         mask = self.person.mask(rgb)
         count = np.mean(mask > 0.52)
